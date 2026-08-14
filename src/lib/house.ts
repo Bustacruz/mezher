@@ -22,7 +22,7 @@ const UNLOCKS: { emoji: string; name: string }[] = [
   { emoji: "🌳", name: "Ett stort träd" },
   { emoji: "🌷", name: "Blomsterrabatt" },
   { emoji: "🐶", name: "En hund" },
-  { emoji: "🪵", name: "Staket runt tomten" },
+  { emoji: "🚧", name: "Staket runt tomten" },
   { emoji: "🐱", name: "En katt" },
   { emoji: "🌲", name: "Granskog" },
   { emoji: "🦋", name: "Fjärilar" },
