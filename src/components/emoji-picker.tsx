@@ -3,15 +3,15 @@ import { useEffect, useRef, useState } from "react";
 const GROUPS: { label: string; emojis: string[] }[] = [
   {
     label: "Rutiner",
-    emojis: "🦷 🛁 🚿 🧼 🧴 👕 👖 🧦 👟 🎒 🛏️ 😴 🌅 🌞 🌙 ⏰ 🧹 🧺 🗑️ 🍽️ 🍳 🥣 🥪 🍎 🥕 🥛 💧 💊 📚 ✏️ 📝 🎵 🎸 ⚽ 🚲 🐕 🐈 🌱 🪴 🚽 🧸".split(" "),
+    emojis: "🦷 🛁 🚿 🧼 🧴 👕 👖 🧦 👟 🎒 🛏️ 😴 🌅 🌞 🌙 ⏰ 🧹 🧺 🗑️ 🍽️ 🍳 🥣 🥪 🍎 🥕 🥛 💧 💊 📚 ✏️ 📝 🎵 🎸 ⚽ 🚲 🐕 🐈 🌱 🌵 🚽 🧸".split(" "),
   },
   {
     label: "Barn",
-    emojis: "👧 👦 🧒 👶 🧑 👩 👨 🦸 🦸‍♀️ 🦸‍♂️ 🧚 🧜 🧙 🐣 🐥 🦄 🐻 🐼 🐨 🐯 🦁 🐵 🐰 🦊 🐶 🐱 🐸 🐧 🐳 🦖".split(" "),
+    emojis: "👧 👦 🧒 👶 🙋 👩 👨 🦸 🦸‍♀️ 🦸‍♂️ 🧚 🧜 🧙 🐣 🐥 🦄 🐻 🐼 🐨 🐯 🦁 🐵 🐰 🦊 🐶 🐱 🐸 🐧 🐳 🦖".split(" "),
   },
   {
     label: "Belöningar",
-    emojis: "🎁 🍦 🍫 🍬 🍭 🍪 🧁 🍕 🍔 🍿 🎮 📺 🎬 🎟️ 🏊 🎡 🎢 🎠 🛝 🧩 🪀 🎨 🖍️ 🚗 🛴 💰 💎 🕹️ 🏕️ 🍟".split(" "),
+    emojis: "🎁 🍦 🍫 🍬 🍭 🍪 🧁 🍕 🍔 🍿 🎮 📺 🎬 🎟️ 🏊 🎡 🎢 🎠 🎠 🧩 🎲 🎨 🖍️ 🚗 🛴 💰 💎 🕹️ 🏕️ 🍟".split(" "),
   },
   {
     label: "Mål & medaljer",
@@ -19,7 +19,7 @@ const GROUPS: { label: string; emojis: string[] }[] = [
   },
   {
     label: "Superkrafter",
-    emojis: "🦁 🕊️ 🛡️ 🤗 🧘 ⚡ 🧠 👂 🫶 🙌 😌 🗣️ 🤲 🧩 🔆 🌊 🪄 🎈 🦋 🐢".split(" "),
+    emojis: "🦁 🕊️ 🛡️ 🤗 🧘 ⚡ 🧠 👂 🙏 🙌 😌 🗣️ 🤲 🧩 🔆 🌊 ✨ 🎈 🦋 🐢".split(" "),
   },
 ];
 

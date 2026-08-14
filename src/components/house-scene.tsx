@@ -92,13 +92,13 @@ function rnd(seed: number) {
 
 /** Djur som går fram och tillbaka på marken. */
 const WALKERS = new Set([
-  "🐶", "🐱", "🐰", "🐴", "🦔", "🦊", "🦌", "🐿️", "🐘", "🦁", "🐧", "🐔",
+  "🐶", "🐱", "🐰", "🐴", "🦊", "🦌", "🐿️", "🐘", "🦁", "🐧", "🐔", "🐭", "🚜",
   "🦄",
 ]);
 /** Saker som flyger runt i luften. */
-const FLYERS = new Set(["🦋", "🐝", "🦉", "🦜", "🐉"]);
+const FLYERS = new Set(["🦋", "🐝", "🦉", "🐉", "🕊️", "🐦"]);
 /** Saker som guppar på vattnet. */
-const FLOATERS = new Set(["🦆", "🦢", "⛵"]);
+const FLOATERS = new Set(["🦆", "⛵"]);
 /** Saker som snurrar. */
 const SPINNERS = new Set(["🎡", "🎠", "⛲"]);
 /** Saker som lyser/pulserar. */
