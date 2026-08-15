@@ -210,13 +210,17 @@ function migrate(s: Partial<FamilyState>): FamilyState {
     storedChallenges && storedChallenges.some((c) => c.metric === "karaktar")
       ? storedChallenges
       : base.challenges;
+  const challengesWithPoints = challenges.map((c) => ({
+    ...c,
+    points: c.points ?? 10,
+  }));
   return {
     ...base,
     ...s,
     ...(tasks ? { tasks } : {}),
     ...(rewards ? { rewards } : {}),
     familyName: s.familyName ?? base.familyName,
-    challenges,
+    challenges: challengesWithPoints,
     lifetimeStars,
     seenHouseLevel: s.seenHouseLevel ?? houseLevelFor(lifetimeStars),
     parentPin: s.parentPin ?? base.parentPin,
