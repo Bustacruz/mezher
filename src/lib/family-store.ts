@@ -168,13 +168,15 @@ function defaultState(): FamilyState {
         id: uid(),
         title: "Eldsjäl",
         emoji: "🔥",
+        description: "Du kämpade på dag efter dag utan att ge upp.",
         childId: "all",
-        metric: "streak",
-        period: "total",
-        bronze: 3,
-        silver: 7,
-        gold: 14,
+        metric: "karaktar",
+        period: "manad",
+        bronze: 1,
+        silver: 3,
+        gold: 6,
         points: 10,
+        awards: [],
       },
     ],
     lifetimeStars: 655,
@@ -220,13 +222,28 @@ function migrate(s: Partial<FamilyState>): FamilyState {
     ...c,
     points: c.points ?? 10,
   }));
+  // Superkrafter ska alltid delas ut manuellt – automatiska streak-mått
+  // gjorde att t.ex. Eldsjäl visade medaljer utan att någon delats ut.
+  const normalizedChallenges = challengesWithPoints.map((c) =>
+    c.metric === "karaktar"
+      ? c
+      : {
+          ...c,
+          metric: "karaktar" as const,
+          period: "manad" as const,
+          bronze: 1,
+          silver: 3,
+          gold: 6,
+          awards: c.awards ?? [],
+        },
+  );
   return {
     ...base,
     ...s,
     ...(tasks ? { tasks } : {}),
     ...(rewards ? { rewards } : {}),
     familyName: s.familyName ?? base.familyName,
-    challenges: challengesWithPoints,
+    challenges: normalizedChallenges,
     lifetimeStars,
     seenHouseLevel: s.seenHouseLevel ?? houseLevelFor(lifetimeStars),
     parentPin: s.parentPin ?? base.parentPin,
