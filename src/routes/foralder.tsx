@@ -1460,6 +1460,19 @@ function SuperkrafterTab({ state }: { state: ReturnType<typeof useFamily> }) {
                   </Field>
                 ))}
               </div>
+              <Field label="⭐ Stjärnor per gång">
+                <input
+                  type="number"
+                  min={0}
+                  value={ch.points ?? 0}
+                  onChange={(e) =>
+                    updateChallenge(ch.id, {
+                      points: Math.max(0, parseInt(e.target.value) || 0),
+                    })
+                  }
+                  className={input}
+                />
+              </Field>
               <button
                 onClick={() => removeChallenge(ch.id)}
                 className="text-xs text-zinc-400 hover:text-red-500"
