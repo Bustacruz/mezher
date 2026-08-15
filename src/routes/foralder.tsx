@@ -1582,6 +1582,20 @@ function SuperkrafterTab({ state }: { state: ReturnType<typeof useFamily> }) {
               className={input}
             />
           </Field>
+          <Field label="⭐ Stjärnor per gång">
+            <input
+              type="number"
+              min={0}
+              value={draft.points ?? 0}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  points: Math.max(0, parseInt(e.target.value) || 0),
+                })
+              }
+              className={input}
+            />
+          </Field>
           <div className="md:col-span-3">
             <button
               onClick={() => {
