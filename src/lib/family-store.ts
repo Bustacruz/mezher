@@ -105,6 +105,7 @@ function defaultState(): FamilyState {
         bronze: 1,
         silver: 3,
         gold: 6,
+        points: 10,
         awards: [],
       },
       {
@@ -118,6 +119,7 @@ function defaultState(): FamilyState {
         bronze: 1,
         silver: 3,
         gold: 6,
+        points: 10,
         awards: [],
       },
       {
@@ -131,6 +133,7 @@ function defaultState(): FamilyState {
         bronze: 1,
         silver: 3,
         gold: 6,
+        points: 10,
         awards: [],
       },
       {
@@ -144,6 +147,7 @@ function defaultState(): FamilyState {
         bronze: 1,
         silver: 3,
         gold: 6,
+        points: 10,
         awards: [],
       },
       {
@@ -157,6 +161,7 @@ function defaultState(): FamilyState {
         bronze: 1,
         silver: 3,
         gold: 6,
+        points: 10,
         awards: [],
       },
       {
@@ -169,6 +174,7 @@ function defaultState(): FamilyState {
         bronze: 3,
         silver: 7,
         gold: 14,
+        points: 10,
       },
     ],
     lifetimeStars: 655,
