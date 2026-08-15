@@ -105,6 +105,7 @@ function defaultState(): FamilyState {
         bronze: 1,
         silver: 3,
         gold: 6,
+        points: 10,
         awards: [],
       },
       {
@@ -118,6 +119,7 @@ function defaultState(): FamilyState {
         bronze: 1,
         silver: 3,
         gold: 6,
+        points: 10,
         awards: [],
       },
       {
@@ -131,6 +133,7 @@ function defaultState(): FamilyState {
         bronze: 1,
         silver: 3,
         gold: 6,
+        points: 10,
         awards: [],
       },
       {
@@ -144,6 +147,7 @@ function defaultState(): FamilyState {
         bronze: 1,
         silver: 3,
         gold: 6,
+        points: 10,
         awards: [],
       },
       {
@@ -157,6 +161,7 @@ function defaultState(): FamilyState {
         bronze: 1,
         silver: 3,
         gold: 6,
+        points: 10,
         awards: [],
       },
       {
@@ -169,6 +174,7 @@ function defaultState(): FamilyState {
         bronze: 3,
         silver: 7,
         gold: 14,
+        points: 10,
       },
     ],
     lifetimeStars: 655,
@@ -210,13 +216,17 @@ function migrate(s: Partial<FamilyState>): FamilyState {
     storedChallenges && storedChallenges.some((c) => c.metric === "karaktar")
       ? storedChallenges
       : base.challenges;
+  const challengesWithPoints = challenges.map((c) => ({
+    ...c,
+    points: c.points ?? 10,
+  }));
   return {
     ...base,
     ...s,
     ...(tasks ? { tasks } : {}),
     ...(rewards ? { rewards } : {}),
     familyName: s.familyName ?? base.familyName,
-    challenges,
+    challenges: challengesWithPoints,
     lifetimeStars,
     seenHouseLevel: s.seenHouseLevel ?? houseLevelFor(lifetimeStars),
     parentPin: s.parentPin ?? base.parentPin,
@@ -746,32 +756,62 @@ export function removeChallenge(id: string) {
 
 /** Förälder ger ett barn en superkraft (metric = "karaktar"). */
 export function awardSuperpower(challengeId: string, childId: string) {
-  set((s) => ({
-    ...s,
-    challenges: s.challenges.map((c) =>
-      c.id === challengeId
-        ? { ...c, awards: [...(c.awards ?? []), { date: today(), childId }] }
-        : c,
-    ),
-  }));
+  set((s) => {
+    const ch = s.challenges.find((c) => c.id === challengeId);
+    if (!ch) return s;
+    const pts = Math.max(0, ch.points ?? 0);
+    return {
+      ...s,
+      challenges: s.challenges.map((c) =>
+        c.id === challengeId
+          ? { ...c, awards: [...(c.awards ?? []), { date: today(), childId }] }
+          : c,
+      ),
+      children: s.children.map((c) =>
+        c.id === childId ? { ...c, points: c.points + pts } : c,
+      ),
+      familyPoints: s.familyPoints + pts,
+      lifetimeStars: s.lifetimeStars + pts,
+      goals: s.goals.map((g) => ({
+        ...g,
+        progress: Math.min(g.target, g.progress + pts),
+      })),
+    };
+  });
 }
 
 /** Ta bort senaste tilldelade superkraften för ett barn. */
 export function removeSuperpowerAward(challengeId: string, childId: string) {
-  set((s) => ({
-    ...s,
-    challenges: s.challenges.map((c) => {
-      if (c.id !== challengeId) return c;
-      const list = [...(c.awards ?? [])];
-      for (let i = list.length - 1; i >= 0; i--) {
-        if (list[i].childId === childId) {
-          list.splice(i, 1);
-          break;
+  set((s) => {
+    const ch = s.challenges.find((c) => c.id === challengeId);
+    if (!ch) return s;
+    const had = (ch.awards ?? []).some((a) => a.childId === childId);
+    if (!had) return s;
+    const pts = Math.max(0, ch.points ?? 0);
+    return {
+      ...s,
+      challenges: s.challenges.map((c) => {
+        if (c.id !== challengeId) return c;
+        const list = [...(c.awards ?? [])];
+        for (let i = list.length - 1; i >= 0; i--) {
+          if (list[i].childId === childId) {
+            list.splice(i, 1);
+            break;
+          }
         }
-      }
-      return { ...c, awards: list };
-    }),
-  }));
+        return { ...c, awards: list };
+      }),
+      children: s.children.map((c) =>
+        c.id === childId ? { ...c, points: Math.max(0, c.points - pts) } : c,
+      ),
+      familyPoints: Math.max(0, s.familyPoints - pts),
+      lifetimeStars: Math.max(0, s.lifetimeStars - pts),
+      goals: s.goals.map((g) => ({
+        ...g,
+        progress: Math.max(0, g.progress - pts),
+      })),
+    };
+  });
 }
 
 function periodStart(period: Challenge["period"]): string {

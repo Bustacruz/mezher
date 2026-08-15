@@ -68,6 +68,8 @@ export interface Challenge {
   gold: number;
   /** Beskrivning av superkraften, t.ex. "Du vågade prova något nytt". */
   description?: string;
+  /** Stjärnor som barnet får varje gång superkraften ges. */
+  points?: number;
   /** Manuellt tilldelade superkrafter (metric = "karaktar"). */
   awards?: { date: string; childId: string }[];
 }

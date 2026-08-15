@@ -1284,6 +1284,7 @@ function SuperkrafterTab({ state }: { state: ReturnType<typeof useFamily> }) {
     bronze: 1,
     silver: 3,
     gold: 6,
+    points: 10,
     awards: [],
   });
 
@@ -1291,14 +1292,12 @@ function SuperkrafterTab({ state }: { state: ReturnType<typeof useFamily> }) {
     <div className="space-y-8">
       <Section title="Ge en superkraft">
         <div className="space-y-3">
-          {state.challenges.filter((c) => c.metric === "karaktar").length === 0 && (
+          {state.challenges.length === 0 && (
             <p className="text-sm text-zinc-500">
-              Skapa en superkraft med “Ges av förälder” nedan.
+              Skapa en superkraft nedan.
             </p>
           )}
-          {state.challenges
-            .filter((c) => c.metric === "karaktar")
-            .map((ch) => (
+          {state.challenges.map((ch) => (
               <div
                 key={ch.id}
                 className="bg-white ring-1 ring-black/5 rounded-2xl p-4 flex flex-wrap items-center gap-3"
@@ -1309,6 +1308,25 @@ function SuperkrafterTab({ state }: { state: ReturnType<typeof useFamily> }) {
                   {ch.description && (
                     <p className="text-xs text-zinc-500">{ch.description}</p>
                   )}
+                  <p className="text-xs font-bold text-accent-strong">
+                    +{ch.points ?? 0} ⭐ per gång
+                  </p>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-xs font-bold uppercase tracking-widest text-zinc-500">
+                    ⭐
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={ch.points ?? 0}
+                    onChange={(e) =>
+                      updateChallenge(ch.id, {
+                        points: Math.max(0, parseInt(e.target.value) || 0),
+                      })
+                    }
+                    className={`${input} w-20`}
+                  />
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {state.children
@@ -1442,6 +1460,19 @@ function SuperkrafterTab({ state }: { state: ReturnType<typeof useFamily> }) {
                   </Field>
                 ))}
               </div>
+              <Field label="⭐ Stjärnor per gång">
+                <input
+                  type="number"
+                  min={0}
+                  value={ch.points ?? 0}
+                  onChange={(e) =>
+                    updateChallenge(ch.id, {
+                      points: Math.max(0, parseInt(e.target.value) || 0),
+                    })
+                  }
+                  className={input}
+                />
+              </Field>
               <button
                 onClick={() => removeChallenge(ch.id)}
                 className="text-xs text-zinc-400 hover:text-red-500"
@@ -1547,6 +1578,20 @@ function SuperkrafterTab({ state }: { state: ReturnType<typeof useFamily> }) {
               value={draft.gold}
               onChange={(e) =>
                 setDraft({ ...draft, gold: parseInt(e.target.value) || 0 })
+              }
+              className={input}
+            />
+          </Field>
+          <Field label="⭐ Stjärnor per gång">
+            <input
+              type="number"
+              min={0}
+              value={draft.points ?? 0}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  points: Math.max(0, parseInt(e.target.value) || 0),
+                })
               }
               className={input}
             />
