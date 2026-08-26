@@ -9,7 +9,6 @@ import {
   progressToday,
 } from "@/lib/family-store";
 import { celebrateDay, celebrateTask } from "@/lib/celebrate";
-import { SpeakButton } from "@/components/speak-button";
 
 export function TaskCard({ task, child }: { task: Task; child: Child }) {
   const [justDone, setJustDone] = useState(false);
@@ -46,11 +45,8 @@ export function TaskCard({ task, child }: { task: Task; child: Child }) {
           <div className="size-28 bg-white rounded-3xl ring-1 ring-black/5 grid place-items-center text-7xl leading-none">
             {task.emoji}
           </div>
-          <div className="flex items-center gap-2">
-          <SpeakButton text={task.title} size="sm" />
           <div className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
             ✅ Klar
-          </div>
           </div>
         </div>
         <div className="space-y-1">
@@ -70,11 +66,8 @@ export function TaskCard({ task, child }: { task: Task; child: Child }) {
           <div className="size-28 bg-white rounded-3xl ring-1 ring-black/5 grid place-items-center text-7xl leading-none">
             {task.emoji}
           </div>
-          <div className="flex items-center gap-2">
-          <SpeakButton text={task.title} size="sm" />
           <div className="bg-amber-200 text-amber-800 px-3 py-1 rounded-full text-xs font-bold">
             ⏳ Väntar
-          </div>
           </div>
         </div>
         <div className="space-y-1">
@@ -95,11 +88,8 @@ export function TaskCard({ task, child }: { task: Task; child: Child }) {
         <div className="size-28 bg-white rounded-3xl ring-1 ring-black/5 grid place-items-center text-7xl leading-none shadow-sm">
           {task.emoji}
         </div>
-        <div className="flex items-center gap-2">
-          <SpeakButton text={task.title} size="sm" />
-          <div className={`${c.soft} ${c.text} px-3 py-1.5 rounded-full text-sm font-bold`}>
-            +{task.points} ⭐
-          </div>
+        <div className={`${c.soft} ${c.text} px-3 py-1.5 rounded-full text-sm font-bold`}>
+          +{task.points} ⭐
         </div>
       </div>
       <div className="space-y-1">
