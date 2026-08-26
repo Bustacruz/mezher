@@ -16,6 +16,7 @@ import {
 import { COLOR_MAP, SLOT_LABEL } from "@/lib/family-types";
 import type { Child, RoutineSlot, Task } from "@/lib/family-types";
 import { celebrateDay, celebrateTask } from "@/lib/celebrate";
+import { SpeakButton } from "@/components/speak-button";
 import { ChildAvatar } from "@/components/child-avatar";
 import { HouseScene } from "@/components/house-scene";
 
@@ -223,6 +224,7 @@ function MiniTask({ task, child }: { task: Task; child: Child }) {
           </p>
           <p className="text-xs text-zinc-400">+{task.points} ⭐</p>
         </div>
+        <SpeakButton text={task.title} size="sm" />
         <span className="text-4xl">✅</span>
       </div>
     );
@@ -238,6 +240,7 @@ function MiniTask({ task, child }: { task: Task; child: Child }) {
           <p className="text-sm font-semibold truncate">{task.title}</p>
           <p className="text-xs text-amber-700">Väntar på förälder</p>
         </div>
+        <SpeakButton text={task.title} size="sm" />
         <span className="text-4xl">⏳</span>
       </div>
     );
@@ -256,6 +259,7 @@ function MiniTask({ task, child }: { task: Task; child: Child }) {
         <p className="text-sm font-semibold truncate">{task.title}</p>
         <p className={`text-xs font-bold ${c.text}`}>+{task.points} ⭐</p>
       </div>
+      <SpeakButton text={task.title} />
       <span
         className={`${c.bg} text-white text-2xl font-bold rounded-full size-14 grid place-items-center shrink-0 shadow`}
       >
