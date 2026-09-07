@@ -127,6 +127,8 @@ export interface FamilyState {
   /** Högsta hus-nivå som barnen har sett firandet för. */
   seenHouseLevel: number;
   parentPin: string;
+  /** Tidsblock för rutinklockan. */
+  timeBlocks: TimeBlock[];
 }
 
 export const MEDAL_STYLE: Record<
