@@ -74,6 +74,46 @@ export interface Challenge {
   awards?: { date: string; childId: string }[];
 }
 
+export type ScheduleKey = "vardag" | "lordag" | "sondag";
+
+export type BlockColor =
+  | "blue"
+  | "green"
+  | "yellow"
+  | "orange"
+  | "purple"
+  | "navy"
+  | "teal"
+  | "rose";
+
+export const BLOCK_COLOR: Record<
+  BlockColor,
+  { label: string; hex: string; soft: string; ink: string }
+> = {
+  blue: { label: "Blå", hex: "#5b9bd5", soft: "#e3eefb", ink: "#1e4e79" },
+  green: { label: "Grön", hex: "#6fbf73", soft: "#e3f5e4", ink: "#256029" },
+  yellow: { label: "Gul", hex: "#e8c15c", soft: "#fbf3dc", ink: "#7a5b0b" },
+  orange: { label: "Orange", hex: "#ef9350", soft: "#fdeade", ink: "#8a4113" },
+  purple: { label: "Lila", hex: "#9b8bd6", soft: "#eeebfa", ink: "#443180" },
+  navy: { label: "Mörkblå", hex: "#3f5b8b", soft: "#e2e7f1", ink: "#22314c" },
+  teal: { label: "Turkos", hex: "#54b3ab", soft: "#e0f4f2", ink: "#1c5a55" },
+  rose: { label: "Rosa", hex: "#e58aa5", soft: "#fbe6ec", ink: "#8a2f4a" },
+};
+
+export interface TimeBlock {
+  id: string;
+  title: string;
+  emoji: string;
+  color: BlockColor;
+  /** "HH:MM" */
+  start: string;
+  /** "HH:MM" */
+  end: string;
+  schedules: ScheduleKey[];
+  /** Uppgifter kopplade till blocket. */
+  taskIds: string[];
+}
+
 export interface FamilyState {
   familyName: string;
   children: Child[];
@@ -87,6 +127,8 @@ export interface FamilyState {
   /** Högsta hus-nivå som barnen har sett firandet för. */
   seenHouseLevel: number;
   parentPin: string;
+  /** Tidsblock för rutinklockan. */
+  timeBlocks: TimeBlock[];
 }
 
 export const MEDAL_STYLE: Record<

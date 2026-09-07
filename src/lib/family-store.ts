@@ -7,6 +7,7 @@ import type {
   MedalLevel,
   Reward,
   Task,
+  TimeBlock,
 } from "./family-types";
 import { HOUSE_LEVELS, houseLevelFor } from "./house";
 
@@ -86,7 +87,91 @@ function defaultState(): FamilyState {
     { id: uid(), title: "Familjeutflykt", emoji: "🏕️", target: 2000, progress: 900 },
   ];
 
+  const timeBlocks: TimeBlock[] = [
+    {
+      id: uid(),
+      title: "Morgonrutin",
+      emoji: "🌅",
+      color: "blue",
+      start: "06:30",
+      end: "07:00",
+      schedules: ["vardag"],
+      taskIds: [tasks[0].id, tasks[1].id, tasks[2].id],
+    },
+    {
+      id: uid(),
+      title: "Frukost",
+      emoji: "🥣",
+      color: "green",
+      start: "07:00",
+      end: "07:20",
+      schedules: ["vardag"],
+      taskIds: [],
+    },
+    {
+      id: uid(),
+      title: "Packa skolväska",
+      emoji: "🎒",
+      color: "yellow",
+      start: "07:20",
+      end: "07:30",
+      schedules: ["vardag"],
+      taskIds: [tasks[3].id],
+    },
+    {
+      id: uid(),
+      title: "Mellanmål",
+      emoji: "🍎",
+      color: "orange",
+      start: "15:30",
+      end: "16:00",
+      schedules: ["vardag", "lordag", "sondag"],
+      taskIds: [tasks[5].id],
+    },
+    {
+      id: uid(),
+      title: "Familjetid",
+      emoji: "🧩",
+      color: "purple",
+      start: "18:00",
+      end: "19:00",
+      schedules: ["vardag", "lordag", "sondag"],
+      taskIds: [tasks[4].id],
+    },
+    {
+      id: uid(),
+      title: "Kvällsrutin",
+      emoji: "🌙",
+      color: "navy",
+      start: "19:30",
+      end: "20:00",
+      schedules: ["vardag", "lordag", "sondag"],
+      taskIds: [tasks[6].id, tasks[7].id, tasks[8].id],
+    },
+    {
+      id: uid(),
+      title: "Morgonrutin",
+      emoji: "🌞",
+      color: "blue",
+      start: "08:00",
+      end: "08:30",
+      schedules: ["lordag", "sondag"],
+      taskIds: [tasks[0].id, tasks[1].id, tasks[2].id],
+    },
+    {
+      id: uid(),
+      title: "Frukost",
+      emoji: "🥣",
+      color: "green",
+      start: "08:30",
+      end: "09:00",
+      schedules: ["lordag", "sondag"],
+      taskIds: [],
+    },
+  ];
+
   return {
+    timeBlocks,
     familyName: "Vår Familj",
     children: [elsa, leo, nils],
     tasks,
@@ -247,6 +332,7 @@ function migrate(s: Partial<FamilyState>): FamilyState {
     lifetimeStars,
     seenHouseLevel: s.seenHouseLevel ?? houseLevelFor(lifetimeStars),
     parentPin: s.parentPin ?? base.parentPin,
+    timeBlocks: s.timeBlocks ?? base.timeBlocks,
   };
 }
 
@@ -912,4 +998,36 @@ export function setParentPin(pin: string) {
 }
 export function checkParentPin(pin: string): boolean {
   return state.parentPin === pin;
+}
+// ---------- Rutinklocka (tidsblock) ----------
+export function addTimeBlock(b: Omit<TimeBlock, "id">) {
+  set((s) => ({ ...s, timeBlocks: [...s.timeBlocks, { ...b, id: uid() }] }));
+}
+
+export function updateTimeBlock(id: string, patch: Partial<TimeBlock>) {
+  set((s) => ({
+    ...s,
+    timeBlocks: s.timeBlocks.map((b) => (b.id === id ? { ...b, ...patch } : b)),
+  }));
+}
+
+export function removeTimeBlock(id: string) {
+  set((s) => ({ ...s, timeBlocks: s.timeBlocks.filter((b) => b.id !== id) }));
+}
+
+/** Kopplar/kopplar bort en uppgift till ett tidsblock. */
+export function toggleBlockTask(blockId: string, taskId: string) {
+  set((s) => ({
+    ...s,
+    timeBlocks: s.timeBlocks.map((b) =>
+      b.id === blockId
+        ? {
+            ...b,
+            taskIds: b.taskIds.includes(taskId)
+              ? b.taskIds.filter((t) => t !== taskId)
+              : [...b.taskIds, taskId],
+          }
+        : b,
+    ),
+  }));
 }

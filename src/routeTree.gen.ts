@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SuperkrafterRouteImport } from './routes/superkrafter'
 import { Route as MalRouteImport } from './routes/mal'
+import { Route as KlockaRouteImport } from './routes/klocka'
 import { Route as HusetRouteImport } from './routes/huset'
 import { Route as ForalderRouteImport } from './routes/foralder'
 import { Route as IndexRouteImport } from './routes/index'
@@ -24,6 +25,11 @@ const SuperkrafterRoute = SuperkrafterRouteImport.update({
 const MalRoute = MalRouteImport.update({
   id: '/mal',
   path: '/mal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KlockaRoute = KlockaRouteImport.update({
+  id: '/klocka',
+  path: '/klocka',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HusetRoute = HusetRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/foralder': typeof ForalderRoute
   '/huset': typeof HusetRoute
+  '/klocka': typeof KlockaRoute
   '/mal': typeof MalRoute
   '/superkrafter': typeof SuperkrafterRoute
   '/barn/$id': typeof BarnIdRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/foralder': typeof ForalderRoute
   '/huset': typeof HusetRoute
+  '/klocka': typeof KlockaRoute
   '/mal': typeof MalRoute
   '/superkrafter': typeof SuperkrafterRoute
   '/barn/$id': typeof BarnIdRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/foralder': typeof ForalderRoute
   '/huset': typeof HusetRoute
+  '/klocka': typeof KlockaRoute
   '/mal': typeof MalRoute
   '/superkrafter': typeof SuperkrafterRoute
   '/barn/$id': typeof BarnIdRoute
@@ -78,16 +87,25 @@ export interface FileRouteTypes {
     | '/'
     | '/foralder'
     | '/huset'
+    | '/klocka'
     | '/mal'
     | '/superkrafter'
     | '/barn/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/foralder' | '/huset' | '/mal' | '/superkrafter' | '/barn/$id'
+  to:
+    | '/'
+    | '/foralder'
+    | '/huset'
+    | '/klocka'
+    | '/mal'
+    | '/superkrafter'
+    | '/barn/$id'
   id:
     | '__root__'
     | '/'
     | '/foralder'
     | '/huset'
+    | '/klocka'
     | '/mal'
     | '/superkrafter'
     | '/barn/$id'
@@ -97,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ForalderRoute: typeof ForalderRoute
   HusetRoute: typeof HusetRoute
+  KlockaRoute: typeof KlockaRoute
   MalRoute: typeof MalRoute
   SuperkrafterRoute: typeof SuperkrafterRoute
   BarnIdRoute: typeof BarnIdRoute
@@ -116,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/mal'
       fullPath: '/mal'
       preLoaderRoute: typeof MalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/klocka': {
+      id: '/klocka'
+      path: '/klocka'
+      fullPath: '/klocka'
+      preLoaderRoute: typeof KlockaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/huset': {
@@ -153,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ForalderRoute: ForalderRoute,
   HusetRoute: HusetRoute,
+  KlockaRoute: KlockaRoute,
   MalRoute: MalRoute,
   SuperkrafterRoute: SuperkrafterRoute,
   BarnIdRoute: BarnIdRoute,
