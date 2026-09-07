@@ -7,6 +7,7 @@ import type {
   MedalLevel,
   Reward,
   Task,
+  TimeBlock,
 } from "./family-types";
 import { HOUSE_LEVELS, houseLevelFor } from "./house";
 
@@ -331,6 +332,7 @@ function migrate(s: Partial<FamilyState>): FamilyState {
     lifetimeStars,
     seenHouseLevel: s.seenHouseLevel ?? houseLevelFor(lifetimeStars),
     parentPin: s.parentPin ?? base.parentPin,
+    timeBlocks: s.timeBlocks ?? base.timeBlocks,
   };
 }
 
@@ -996,4 +998,36 @@ export function setParentPin(pin: string) {
 }
 export function checkParentPin(pin: string): boolean {
   return state.parentPin === pin;
+}
+// ---------- Rutinklocka (tidsblock) ----------
+export function addTimeBlock(b: Omit<TimeBlock, "id">) {
+  set((s) => ({ ...s, timeBlocks: [...s.timeBlocks, { ...b, id: uid() }] }));
+}
+
+export function updateTimeBlock(id: string, patch: Partial<TimeBlock>) {
+  set((s) => ({
+    ...s,
+    timeBlocks: s.timeBlocks.map((b) => (b.id === id ? { ...b, ...patch } : b)),
+  }));
+}
+
+export function removeTimeBlock(id: string) {
+  set((s) => ({ ...s, timeBlocks: s.timeBlocks.filter((b) => b.id !== id) }));
+}
+
+/** Kopplar/kopplar bort en uppgift till ett tidsblock. */
+export function toggleBlockTask(blockId: string, taskId: string) {
+  set((s) => ({
+    ...s,
+    timeBlocks: s.timeBlocks.map((b) =>
+      b.id === blockId
+        ? {
+            ...b,
+            taskIds: b.taskIds.includes(taskId)
+              ? b.taskIds.filter((t) => t !== taskId)
+              : [...b.taskIds, taskId],
+          }
+        : b,
+    ),
+  }));
 }
