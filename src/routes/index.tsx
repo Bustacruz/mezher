@@ -18,6 +18,7 @@ import type { Child, RoutineSlot, Task } from "@/lib/family-types";
 import { celebrateDay, celebrateTask } from "@/lib/celebrate";
 import { ChildAvatar } from "@/components/child-avatar";
 import { HouseScene } from "@/components/house-scene";
+import { RoutineClockPanel } from "@/components/routine-clock-panel";
 
 export const Route = createFileRoute("/")({
   head: () => ({
