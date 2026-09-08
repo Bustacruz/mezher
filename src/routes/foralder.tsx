@@ -35,17 +35,25 @@ import {
   updateGoal,
   updateReward,
   updateTask,
+  addTimeBlock,
+  updateTimeBlock,
+  removeTimeBlock,
+  toggleBlockTask,
   useFamily,
 } from "@/lib/family-store";
 import type {
+  BlockColor,
   Challenge,
   ChallengeMetric,
   ChallengePeriod,
   Frequency,
   KidColor,
   RoutineSlot,
+  ScheduleKey,
+  TimeBlock,
 } from "@/lib/family-types";
-import { COLOR_MAP, METRIC_LABEL, PERIOD_LABEL, SLOT_LABEL } from "@/lib/family-types";
+import { BLOCK_COLOR, COLOR_MAP, METRIC_LABEL, PERIOD_LABEL, SLOT_LABEL } from "@/lib/family-types";
+import { SCHEDULE_LABEL } from "@/lib/clock";
 import { ChildAvatar, fileToCompressedDataUrl } from "@/components/child-avatar";
 import { HOUSE_LEVELS, houseLevelFor } from "@/lib/house";
 import { MarkenTab } from "@/components/badges-admin";
