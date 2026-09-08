@@ -52,6 +52,8 @@ function Index() {
 
   return (
     <AppShell>
+      <RoutineClockPanel />
+
       <section className="space-y-4">
         <div className="flex items-end justify-between px-1">
           <div className="space-y-1">
