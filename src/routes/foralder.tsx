@@ -170,6 +170,7 @@ function ForalderPage() {
       {tab === "superkrafter" && <SuperkrafterTab state={state} />}
       {tab === "marken" && <MarkenTab state={state} />}
       {tab === "huset" && <HusetTab state={state} />}
+      {tab === "klocka" && <KlockaTab state={state} />}
       {tab === "kod" && <KodTab />}
       {tab === "backup" && <BackupTab />}
       {tab === "statistik" && <StatistikTab state={state} />}
