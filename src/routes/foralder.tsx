@@ -35,17 +35,25 @@ import {
   updateGoal,
   updateReward,
   updateTask,
+  addTimeBlock,
+  updateTimeBlock,
+  removeTimeBlock,
+  toggleBlockTask,
   useFamily,
 } from "@/lib/family-store";
 import type {
+  BlockColor,
   Challenge,
   ChallengeMetric,
   ChallengePeriod,
   Frequency,
   KidColor,
   RoutineSlot,
+  ScheduleKey,
+  TimeBlock,
 } from "@/lib/family-types";
-import { COLOR_MAP, METRIC_LABEL, PERIOD_LABEL, SLOT_LABEL } from "@/lib/family-types";
+import { BLOCK_COLOR, COLOR_MAP, METRIC_LABEL, PERIOD_LABEL, SLOT_LABEL } from "@/lib/family-types";
+import { SCHEDULE_LABEL } from "@/lib/clock";
 import { ChildAvatar, fileToCompressedDataUrl } from "@/components/child-avatar";
 import { HOUSE_LEVELS, houseLevelFor } from "@/lib/house";
 import { MarkenTab } from "@/components/badges-admin";
@@ -82,6 +90,7 @@ function ForalderPage() {
     | "huset"
     | "statistik"
     | "backup"
+    | "klocka"
     | "kod"
   >("barn");
 
@@ -120,6 +129,7 @@ function ForalderPage() {
             ["marken", "🎖️ Märken"],
             ["mal", "🏆 Familjemål"],
             ["huset", "🏰 Huset"],
+            ["klocka", "⏰ Rutinklocka"],
             ["statistik", "📊 Statistik"],
             ["backup", "💾 Backup"],
             ["kod", "🔒 Kod"],
@@ -160,6 +170,7 @@ function ForalderPage() {
       {tab === "superkrafter" && <SuperkrafterTab state={state} />}
       {tab === "marken" && <MarkenTab state={state} />}
       {tab === "huset" && <HusetTab state={state} />}
+      {tab === "klocka" && <KlockaTab state={state} />}
       {tab === "kod" && <KodTab />}
       {tab === "backup" && <BackupTab />}
       {tab === "statistik" && <StatistikTab state={state} />}
@@ -1610,6 +1621,234 @@ function SuperkrafterTab({ state }: { state: ReturnType<typeof useFamily> }) {
           </div>
         </div>
       </Section>
+    </div>
+  );
+}
+// ---------- Rutinklocka ----------
+
+const SCHEDULES: ScheduleKey[] = ["vardag", "lordag", "sondag"];
+const BLOCK_COLORS = Object.keys(BLOCK_COLOR) as BlockColor[];
+
+function KlockaTab({ state }: { state: ReturnType<typeof useFamily> }) {
+  const [schedule, setSchedule] = useState<ScheduleKey>("vardag");
+  const [title, setTitle] = useState("");
+  const [emoji, setEmoji] = useState("🌞");
+  const [start, setStart] = useState("07:00");
+  const [end, setEnd] = useState("07:30");
+  const [color, setColor] = useState<BlockColor>("blue");
+
+  const blocks = state.timeBlocks
+    .filter((b) => b.schedules.includes(schedule))
+    .slice()
+    .sort((a, b) => a.start.localeCompare(b.start));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex gap-2 flex-wrap">
+        {SCHEDULES.map((s) => (
+          <button
+            key={s}
+            onClick={() => setSchedule(s)}
+            className={`px-4 py-2 rounded-2xl font-semibold text-sm ${
+              schedule === s
+                ? "bg-brand text-white"
+                : "bg-white ring-1 ring-black/5 text-zinc-500"
+            }`}
+          >
+            {SCHEDULE_LABEL[s]}
+          </button>
+        ))}
+      </div>
+
+      <div className="bg-white ring-1 ring-black/5 rounded-[24px] p-5 space-y-4">
+        <p className="font-semibold font-display">Nytt tidsblock</p>
+        <div className="flex flex-wrap gap-3 items-center">
+          <EmojiPicker value={emoji} onChange={setEmoji} />
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Namn, t.ex. Morgonrutin"
+            className="flex-1 min-w-48 bg-card-soft rounded-xl px-4 py-3 text-sm"
+          />
+          <input
+            type="time"
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+            className="bg-card-soft rounded-xl px-3 py-3 text-sm tabular-nums"
+          />
+          <input
+            type="time"
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+            className="bg-card-soft rounded-xl px-3 py-3 text-sm tabular-nums"
+          />
+        </div>
+        <ColorRow value={color} onChange={setColor} />
+        <button
+          onClick={() => {
+            if (!title.trim()) return;
+            addTimeBlock({
+              title: title.trim(),
+              emoji,
+              color,
+              start,
+              end,
+              schedules: [schedule],
+              taskIds: [],
+            });
+            setTitle("");
+          }}
+          className="bg-ink text-white px-5 py-3 rounded-2xl font-semibold text-sm"
+        >
+          ➕ Lägg till tidsblock
+        </button>
+      </div>
+
+      <div className="space-y-4">
+        {blocks.map((b) => (
+          <BlockRow key={b.id} block={b} state={state} />
+        ))}
+        {blocks.length === 0 && (
+          <p className="text-sm text-zinc-500 px-1">
+            Inga tidsblock för {SCHEDULE_LABEL[schedule].toLowerCase()} ännu.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ColorRow({
+  value,
+  onChange,
+}: {
+  value: BlockColor;
+  onChange: (c: BlockColor) => void;
+}) {
+  return (
+    <div className="flex gap-2 flex-wrap">
+      {BLOCK_COLORS.map((c) => (
+        <button
+          key={c}
+          onClick={() => onChange(c)}
+          title={BLOCK_COLOR[c].label}
+          style={{ background: BLOCK_COLOR[c].hex }}
+          className={`size-10 rounded-full transition-transform ${
+            value === c ? "ring-4 ring-ink/60 scale-110" : "ring-1 ring-black/10"
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function BlockRow({
+  block,
+  state,
+}: {
+  block: TimeBlock;
+  state: ReturnType<typeof useFamily>;
+}) {
+  const [open, setOpen] = useState(false);
+  const style = BLOCK_COLOR[block.color];
+
+  return (
+    <div
+      className="rounded-[24px] p-5 space-y-4 ring-1 ring-black/5"
+      style={{ background: style.soft }}
+    >
+      <div className="flex items-center gap-4 flex-wrap">
+        <EmojiPicker
+          value={block.emoji}
+          onChange={(e) => updateTimeBlock(block.id, { emoji: e })}
+          size={56}
+        />
+        <input
+          value={block.title}
+          onChange={(e) => updateTimeBlock(block.id, { title: e.target.value })}
+          className="flex-1 min-w-40 bg-white/80 rounded-xl px-4 py-3 font-semibold"
+        />
+        <input
+          type="time"
+          value={block.start}
+          onChange={(e) => updateTimeBlock(block.id, { start: e.target.value })}
+          className="bg-white/80 rounded-xl px-3 py-3 text-sm tabular-nums"
+        />
+        <input
+          type="time"
+          value={block.end}
+          onChange={(e) => updateTimeBlock(block.id, { end: e.target.value })}
+          className="bg-white/80 rounded-xl px-3 py-3 text-sm tabular-nums"
+        />
+        <button
+          onClick={() => setOpen((o) => !o)}
+          className="bg-white/80 rounded-xl px-4 py-3 text-sm font-semibold"
+        >
+          {open ? "Stäng" : `Uppgifter (${block.taskIds.length})`}
+        </button>
+        <button
+          onClick={() => {
+            if (confirm(`Ta bort ${block.title}?`)) removeTimeBlock(block.id);
+          }}
+          className="text-2xl"
+          aria-label="Ta bort"
+        >
+          🗑️
+        </button>
+      </div>
+
+      <ColorRow
+        value={block.color}
+        onChange={(c) => updateTimeBlock(block.id, { color: c })}
+      />
+
+      <div className="flex gap-2 flex-wrap">
+        {SCHEDULES.map((s) => {
+          const on = block.schedules.includes(s);
+          return (
+            <button
+              key={s}
+              onClick={() =>
+                updateTimeBlock(block.id, {
+                  schedules: on
+                    ? block.schedules.filter((x) => x !== s)
+                    : [...block.schedules, s],
+                })
+              }
+              className={`px-3 py-2 rounded-xl text-sm font-semibold ${
+                on ? "bg-ink text-white" : "bg-white/80 text-zinc-500"
+              }`}
+            >
+              {on ? "✓ " : ""}
+              {SCHEDULE_LABEL[s]}
+            </button>
+          );
+        })}
+      </div>
+
+      {open && (
+        <div className="bg-white/80 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-2 gap-2">
+          {state.tasks.map((t) => {
+            const on = block.taskIds.includes(t.id);
+            return (
+              <button
+                key={t.id}
+                onClick={() => toggleBlockTask(block.id, t.id)}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold ${
+                  on ? "bg-ink text-white" : "bg-card-soft text-zinc-600"
+                }`}
+              >
+                <span className="text-2xl">{t.emoji}</span>
+                <span className="flex-1 truncate">{t.title}</span>
+                <span>{on ? "✓" : "+"}</span>
+              </button>
+            );
+          })}
+          {state.tasks.length === 0 && (
+            <p className="text-sm text-zinc-500">Inga uppgifter skapade ännu.</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
