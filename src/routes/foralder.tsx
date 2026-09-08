@@ -90,6 +90,7 @@ function ForalderPage() {
     | "huset"
     | "statistik"
     | "backup"
+    | "klocka"
     | "kod"
   >("barn");
 
