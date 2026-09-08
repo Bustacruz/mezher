@@ -129,6 +129,7 @@ function ForalderPage() {
             ["marken", "🎖️ Märken"],
             ["mal", "🏆 Familjemål"],
             ["huset", "🏰 Huset"],
+            ["klocka", "⏰ Rutinklocka"],
             ["statistik", "📊 Statistik"],
             ["backup", "💾 Backup"],
             ["kod", "🔒 Kod"],
