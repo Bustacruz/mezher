@@ -84,6 +84,19 @@ export function RoutineClock() {
   const hourAngle = ((nowMin % 720) / 720) * 360;
   const minAngle = ((m + s / 60) / 60) * 360;
 
+  // Block som överlappar den aktuella timmen, klippta till 0-60 minuter
+  const hourStart = h * 60;
+  const hourSegments: { block: TimeBlock; from: number; to: number }[] = blocks
+    .map((b) => {
+      const s0 = toMinutes(b.start);
+      const e0 = s0 + blockLength(b);
+      const from = Math.max(s0, hourStart) - hourStart;
+      const to = Math.min(e0, hourStart + 60) - hourStart;
+      return { block: b, from, to };
+    })
+    .filter((seg) => seg.to > seg.from);
+
+
   return (
     <div className="relative w-full max-w-[560px] mx-auto">
       <svg viewBox="0 0 200 200" className="w-full drop-shadow-sm">
