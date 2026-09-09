@@ -8,10 +8,11 @@ import {
   SCHEDULE_LABEL,
   blocksForSchedule,
   clockStatus,
+  minutesLabel,
   scheduleKeyForDate,
 } from "@/lib/clock";
 
-/** Rutinklockan som en sektion – används direkt på startsidan. */
+/** Rutinklockan som en sektion. */
 export function RoutineClockPanel() {
   const state = useFamily();
   const [now, setNow] = useState<Date | null>(null);
@@ -43,55 +44,58 @@ export function RoutineClockPanel() {
 
   return (
     <section className="space-y-6">
-      <div className="space-y-1 px-1">
+      <div className="space-y-1 px-1 text-center">
         <p className="text-xs font-bold uppercase tracking-widest text-brand">
           ⏰ Rutinklocka · {SCHEDULE_LABEL[key]}
         </p>
-        <h2 className="text-2xl md:text-3xl font-semibold font-display tracking-tight">
-          Vad händer just nu?
-        </h2>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 items-start">
-        <div className="bg-white ring-1 ring-black/5 rounded-[36px] p-4 md:p-8">
-          <RoutineClock />
-        </div>
-
-        <div className="space-y-6">
-          {status.next && (
-            <div
-              className="rounded-[28px] p-5 flex items-center gap-4 ring-1 ring-black/5"
-              style={{ background: BLOCK_COLOR[status.next.color].soft }}
-            >
-              <div className="text-7xl leading-none animate-float-bob">
-                {status.next.emoji}
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-                  Sedan
-                </p>
-                <p
-                  className="text-2xl font-bold font-display"
-                  style={{ color: BLOCK_COLOR[status.next.color].ink }}
-                >
-                  {status.next.title}
-                </p>
-                <p className="text-sm font-bold text-zinc-600 tabular-nums">
-                  {status.next.start}–{status.next.end}
-                </p>
-              </div>
+      {/* Aktuellt block – ovanför klockan */}
+      <div className="max-w-[720px] mx-auto">
+        {status.active ? (
+          <div
+            className="rounded-[32px] p-5 md:p-6 flex items-center justify-center gap-5 ring-1 ring-black/5"
+            style={{ background: BLOCK_COLOR[status.active.color].soft }}
+          >
+            <div className="text-7xl md:text-8xl leading-none animate-float-bob">
+              {status.active.emoji}
             </div>
-          )}
-
-          <div className="space-y-3">
-            <h3 className="text-xl font-semibold font-display px-1">
-              Dagens tider
-            </h3>
-            <DayTimeline />
+            <div className="text-left">
+              <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
+                Nu
+              </p>
+              <p
+                className="text-3xl md:text-4xl font-bold font-display leading-tight"
+                style={{ color: BLOCK_COLOR[status.active.color].ink }}
+              >
+                {status.active.title}
+              </p>
+              <p className="text-lg md:text-xl font-bold text-zinc-600">
+                {minutesLabel(status.remaining)}
+              </p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="rounded-[32px] p-5 md:p-6 bg-white ring-1 ring-black/5 text-center">
+            <p className="text-6xl md:text-7xl leading-none">🎈</p>
+            <p className="mt-2 text-2xl md:text-3xl font-bold font-display text-zinc-600">
+              Ledig stund
+            </p>
+            {status.next && (
+              <p className="text-lg font-semibold text-zinc-500">
+                {status.next.emoji} {status.next.title} om {status.untilNext} min
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
+      {/* Stor klocka */}
+      <div className="bg-white ring-1 ring-black/5 rounded-[40px] p-4 md:p-8 max-w-[820px] mx-auto">
+        <RoutineClock />
+      </div>
+
+      {/* Uppgifter under klockan */}
       {block && (
         <div className="space-y-4">
           <div className="flex items-end justify-between gap-4 flex-wrap px-1">
@@ -135,6 +139,12 @@ export function RoutineClockPanel() {
           )}
         </div>
       )}
+
+      {/* Dagens tider */}
+      <div className="space-y-3">
+        <h3 className="text-xl font-semibold font-display px-1">Dagens tider</h3>
+        <DayTimeline />
+      </div>
     </section>
   );
 }
