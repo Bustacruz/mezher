@@ -177,38 +177,10 @@ export function RoutineClock() {
         <circle cx={R} cy={R} r="4" fill="#18181b" />
       </svg>
 
-      {/* Mittinfo */}
+      {/* Mittinfo – endast klockslag, aktuellt block visas ovanför klockan */}
       <div className="absolute inset-0 grid place-items-center pointer-events-none">
-        <div className="text-center px-6 translate-y-[26%]">
-          {status.active ? (
-            <>
-              <div
-                className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-bold text-sm md:text-lg"
-                style={{
-                  background: BLOCK_COLOR[status.active.color].soft,
-                  color: BLOCK_COLOR[status.active.color].ink,
-                }}
-              >
-                <span className="text-xl md:text-3xl">{status.active.emoji}</span>
-                {status.active.title}
-              </div>
-              <p className="mt-1 text-lg md:text-2xl font-bold font-display text-ink">
-                {minutesLabel(status.remaining)}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="text-base md:text-xl font-bold font-display text-zinc-500">
-                Ledig stund 🎈
-              </p>
-              {status.next && (
-                <p className="text-sm md:text-lg font-semibold text-zinc-500">
-                  {status.next.emoji} {status.next.title} om {status.untilNext} min
-                </p>
-              )}
-            </>
-          )}
-          <p className="mt-0.5 text-2xl md:text-4xl font-bold font-display tabular-nums">
+        <div className="text-center px-6 translate-y-[30%]">
+          <p className="text-3xl md:text-5xl font-bold font-display tabular-nums">
             {String(h).padStart(2, "0")}:{String(m).padStart(2, "0")}
           </p>
         </div>
