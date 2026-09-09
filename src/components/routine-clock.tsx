@@ -20,11 +20,14 @@ function pt(angleDeg: number, r: number) {
   return [R + r * Math.cos(a), R + r * Math.sin(a)] as const;
 }
 
-/** Ringsegment mellan två minutvärden på en 12-timmarsurtavla. */
+/**
+ * Ringsegment mellan två minuter av den AKTUELLA timmen (0-60),
+ * så att segmenten följer minutvisaren.
+ */
 function arcPath(startMin: number, endMin: number) {
-  const span = Math.max(0.01, Math.min(720, endMin - startMin));
-  const a0 = ((startMin % 720) / 720) * 360;
-  const a1 = a0 + (span / 720) * 360;
+  const span = Math.max(0.01, Math.min(60, endMin - startMin));
+  const a0 = (startMin / 60) * 360;
+  const a1 = a0 + (span / 60) * 360;
   const [x0, y0] = pt(a0, OUTER);
   const [x1, y1] = pt(a1, OUTER);
   const [x2, y2] = pt(a1, INNER);
