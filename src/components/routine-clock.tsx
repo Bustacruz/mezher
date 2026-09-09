@@ -73,7 +73,7 @@ export function RoutineClock() {
 
   if (!now) {
     return (
-      <div className="aspect-square w-full max-w-[560px] mx-auto rounded-full bg-white ring-1 ring-black/5" />
+      <div className="aspect-square w-full max-w-[720px] mx-auto rounded-full bg-white ring-1 ring-black/5" />
     );
   }
 
@@ -98,7 +98,7 @@ export function RoutineClock() {
 
 
   return (
-    <div className="relative w-full max-w-[560px] mx-auto">
+    <div className="relative w-full max-w-[720px] mx-auto">
       <svg viewBox="0 0 200 200" className="w-full drop-shadow-sm">
         <circle cx={R} cy={R} r={98} fill="#ffffff" />
         <circle cx={R} cy={R} r={98} fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="2" />
