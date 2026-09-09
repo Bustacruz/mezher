@@ -34,6 +34,7 @@ function AppHeader() {
         <nav className="hidden md:flex items-center gap-1 ml-auto mr-2">
           {[
             { to: "/", icon: "🏠", label: "Hem" },
+            { to: "/klocka", icon: "⏰", label: "Klocka" },
             { to: "/huset", icon: "🏰", label: "Huset" },
             { to: "/superkrafter", icon: "🦸", label: "Superkrafter" },
             { to: "/mal", icon: "🏆", label: "Mål" },
@@ -66,6 +67,7 @@ function BottomNav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const items: { to: string; icon: string; label: string; match: (p: string) => boolean }[] = [
     { to: "/", icon: "🏠", label: "Hem", match: (p) => p === "/" },
+    { to: "/klocka", icon: "⏰", label: "Klocka", match: (p) => p.startsWith("/klocka") },
     { to: "/huset", icon: "🏰", label: "Huset", match: (p) => p.startsWith("/huset") },
     { to: "/superkrafter", icon: "🦸", label: "Krafter", match: (p) => p.startsWith("/superkrafter") },
     { to: "/mal", icon: "🏆", label: "Mål", match: (p) => p.startsWith("/mal") },

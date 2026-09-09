@@ -20,11 +20,14 @@ function pt(angleDeg: number, r: number) {
   return [R + r * Math.cos(a), R + r * Math.sin(a)] as const;
 }
 
-/** Ringsegment mellan två minutvärden på en 12-timmarsurtavla. */
+/**
+ * Ringsegment mellan två minuter av den AKTUELLA timmen (0-60),
+ * så att segmenten följer minutvisaren.
+ */
 function arcPath(startMin: number, endMin: number) {
-  const span = Math.max(0.01, Math.min(720, endMin - startMin));
-  const a0 = ((startMin % 720) / 720) * 360;
-  const a1 = a0 + (span / 720) * 360;
+  const span = Math.max(0.01, Math.min(60, endMin - startMin));
+  const a0 = (startMin / 60) * 360;
+  const a1 = a0 + (span / 60) * 360;
   const [x0, y0] = pt(a0, OUTER);
   const [x1, y1] = pt(a1, OUTER);
   const [x2, y2] = pt(a1, INNER);
@@ -81,30 +84,42 @@ export function RoutineClock() {
   const hourAngle = ((nowMin % 720) / 720) * 360;
   const minAngle = ((m + s / 60) / 60) * 360;
 
+  // Block som överlappar den aktuella timmen, klippta till 0-60 minuter
+  const hourStart = h * 60;
+  const hourSegments: { block: TimeBlock; from: number; to: number }[] = blocks
+    .map((b) => {
+      const s0 = toMinutes(b.start);
+      const e0 = s0 + blockLength(b);
+      const from = Math.max(s0, hourStart) - hourStart;
+      const to = Math.min(e0, hourStart + 60) - hourStart;
+      return { block: b, from, to };
+    })
+    .filter((seg) => seg.to > seg.from);
+
+
   return (
     <div className="relative w-full max-w-[560px] mx-auto">
       <svg viewBox="0 0 200 200" className="w-full drop-shadow-sm">
         <circle cx={R} cy={R} r={98} fill="#ffffff" />
         <circle cx={R} cy={R} r={98} fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="2" />
 
-        {/* Tidsblock som segment */}
-        {blocks.map((b) => {
-          const start = toMinutes(b.start);
-          const len = blockLength(b);
-          const isActive = status.active?.id === b.id;
-          const col = BLOCK_COLOR[b.color];
-          const done = nowMin >= start + len;
-          const drainedStart = isActive ? nowMin : start;
+        {/* Tidsblock för den aktuella timmen – följer minutvisaren */}
+        {hourSegments.map((seg) => {
+          const col = BLOCK_COLOR[seg.block.color];
+          const nowInHour = m + s / 60;
+          const isActive = nowInHour >= seg.from && nowInHour < seg.to;
+          const done = nowInHour >= seg.to;
+          const drainedStart = isActive ? nowInHour : seg.from;
           return (
-            <g key={b.id}>
+            <g key={seg.block.id}>
               <path
-                d={arcPath(start, start + len)}
+                d={arcPath(seg.from, seg.to)}
                 fill={col.hex}
                 opacity={done ? 0.16 : isActive ? 0.28 : 0.55}
               />
               {isActive && (
                 <path
-                  d={arcPath(drainedStart, start + len)}
+                  d={arcPath(drainedStart, seg.to)}
                   fill={col.hex}
                   stroke="#ffffff"
                   strokeWidth="1"
@@ -115,22 +130,24 @@ export function RoutineClock() {
         })}
 
         {/* Ikoner på segmenten */}
-        {blocks.map((b) => {
-          const mid = toMinutes(b.start) + blockLength(b) / 2;
-          const [x, y] = pt(((mid % 720) / 720) * 360, (OUTER + INNER) / 2);
-          const isActive = status.active?.id === b.id;
+        {hourSegments.map((seg) => {
+          const mid = (seg.from + seg.to) / 2;
+          const [x, y] = pt((mid / 60) * 360, (OUTER + INNER) / 2);
+          const nowInHour = m + s / 60;
+          const isActive = nowInHour >= seg.from && nowInHour < seg.to;
           return (
             <text
-              key={`i-${b.id}`}
+              key={`i-${seg.block.id}`}
               x={x}
               y={y + 3}
               textAnchor="middle"
               fontSize={isActive ? 11 : 8}
             >
-              {b.emoji}
+              {seg.block.emoji}
             </text>
           );
         })}
+
 
         {/* Timmarkeringar */}
         {Array.from({ length: 12 }).map((_, i) => {
