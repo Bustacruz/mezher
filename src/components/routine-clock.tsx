@@ -90,24 +90,23 @@ export function RoutineClock() {
         <circle cx={R} cy={R} r={98} fill="#ffffff" />
         <circle cx={R} cy={R} r={98} fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="2" />
 
-        {/* Tidsblock som segment */}
-        {blocks.map((b) => {
-          const start = toMinutes(b.start);
-          const len = blockLength(b);
-          const isActive = status.active?.id === b.id;
-          const col = BLOCK_COLOR[b.color];
-          const done = nowMin >= start + len;
-          const drainedStart = isActive ? nowMin : start;
+        {/* Tidsblock för den aktuella timmen – följer minutvisaren */}
+        {hourSegments.map((seg) => {
+          const col = BLOCK_COLOR[seg.block.color];
+          const nowInHour = m + s / 60;
+          const isActive = nowInHour >= seg.from && nowInHour < seg.to;
+          const done = nowInHour >= seg.to;
+          const drainedStart = isActive ? nowInHour : seg.from;
           return (
-            <g key={b.id}>
+            <g key={seg.block.id}>
               <path
-                d={arcPath(start, start + len)}
+                d={arcPath(seg.from, seg.to)}
                 fill={col.hex}
                 opacity={done ? 0.16 : isActive ? 0.28 : 0.55}
               />
               {isActive && (
                 <path
-                  d={arcPath(drainedStart, start + len)}
+                  d={arcPath(drainedStart, seg.to)}
                   fill={col.hex}
                   stroke="#ffffff"
                   strokeWidth="1"
@@ -118,22 +117,24 @@ export function RoutineClock() {
         })}
 
         {/* Ikoner på segmenten */}
-        {blocks.map((b) => {
-          const mid = toMinutes(b.start) + blockLength(b) / 2;
-          const [x, y] = pt(((mid % 720) / 720) * 360, (OUTER + INNER) / 2);
-          const isActive = status.active?.id === b.id;
+        {hourSegments.map((seg) => {
+          const mid = (seg.from + seg.to) / 2;
+          const [x, y] = pt((mid / 60) * 360, (OUTER + INNER) / 2);
+          const nowInHour = m + s / 60;
+          const isActive = nowInHour >= seg.from && nowInHour < seg.to;
           return (
             <text
-              key={`i-${b.id}`}
+              key={`i-${seg.block.id}`}
               x={x}
               y={y + 3}
               textAnchor="middle"
               fontSize={isActive ? 11 : 8}
             >
-              {b.emoji}
+              {seg.block.emoji}
             </text>
           );
         })}
+
 
         {/* Timmarkeringar */}
         {Array.from({ length: 12 }).map((_, i) => {
