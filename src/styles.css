@@ -332,3 +332,13 @@
     color: var(--color-foreground);
   }
 }
+
+.routine-clock-stage {
+  width: min(100%, 760px);
+}
+
+@media (orientation: landscape) and (min-width: 768px) and (max-height: 900px) {
+  .routine-clock-stage {
+    width: min(72vw, 62vh, 860px);
+  }
+}
