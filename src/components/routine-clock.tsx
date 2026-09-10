@@ -174,17 +174,8 @@ export function RoutineClock() {
         <g transform={`rotate(${minAngle} ${R} ${R})`}>
           <rect x={R - 2} y={R - 58} width="4" height="64" rx="2" fill="#3f3f46" />
         </g>
-        <circle cx={R} cy={R} r="4" fill="#18181b" />
+      <circle cx={R} cy={R} r="4" fill="#18181b" />
       </svg>
-
-      {/* Mittinfo – endast klockslag, aktuellt block visas ovanför klockan */}
-      <div className="absolute inset-0 grid place-items-center pointer-events-none">
-        <div className="text-center px-6 translate-y-[30%]">
-          <p className="text-3xl md:text-5xl font-bold font-display tabular-nums">
-            {String(h).padStart(2, "0")}:{String(m).padStart(2, "0")}
-          </p>
-        </div>
-      </div>
 
       {transition && (
         <div className="absolute inset-0 grid place-items-center pointer-events-none">
