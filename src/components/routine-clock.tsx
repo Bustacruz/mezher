@@ -180,12 +180,12 @@ export function RoutineClock() {
       {transition && (
         <div className="absolute inset-0 grid place-items-center pointer-events-none">
           <div
-            className="animate-pop-in rounded-[32px] px-8 py-6 text-center shadow-xl ring-1 ring-black/5"
+            className="animate-pop-in rounded-[32px] landscape:rounded-[24px] px-8 py-6 landscape:px-6 landscape:py-4 text-center shadow-xl ring-1 ring-black/5"
             style={{ background: BLOCK_COLOR[transition.color].soft }}
           >
-            <p className="text-2xl font-bold font-display">Bra jobbat! 🎉</p>
-            <p className="text-8xl my-2 animate-float-bob">{transition.emoji}</p>
-            <p className="text-xl font-semibold">Nu börjar {transition.title}</p>
+            <p className="text-2xl landscape:text-xl font-bold font-display">Bra jobbat! 🎉</p>
+            <p className="text-8xl landscape:text-6xl my-2 landscape:my-1 animate-float-bob">{transition.emoji}</p>
+            <p className="text-xl landscape:text-lg font-semibold">Nu börjar {transition.title}</p>
           </div>
         </div>
       )}
