@@ -337,8 +337,9 @@
   width: min(100%, 760px);
 }
 
-@media (orientation: landscape) and (min-width: 768px) and (max-height: 900px) {
+@media (orientation: landscape) and (min-width: 768px) {
   .routine-clock-stage {
-    width: min(76vw, 70vh, 860px);
+    width: 100%;
+    max-width: 980px;
   }
 }
