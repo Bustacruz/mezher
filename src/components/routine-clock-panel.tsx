@@ -35,8 +35,10 @@ function ReadOnlyTaskCard({ task, child }: { task: Task; child: Child }) {
 export function RoutineClockPanel() {
   const state = useFamily();
   const [now, setNow] = useState<Date | null>(null);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     setNow(new Date());
     const t = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(t);
@@ -47,7 +49,7 @@ export function RoutineClockPanel() {
   if (blocks.length === 0) return null;
 
   const status = clockStatus(blocks, now ?? new Date(0));
-  const block = status.active ?? status.next;
+  const block = mounted ? (status.active ?? status.next) : null;
   const blockTasks = block
     ? block.taskIds
         .map((id) => state.tasks.find((t) => t.id === id))
@@ -55,62 +57,62 @@ export function RoutineClockPanel() {
     : [];
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-3">
       <div className="space-y-1 px-1 text-center">
         <p className="text-xs font-bold uppercase tracking-widest text-brand">
           ⏰ Rutinklocka · {SCHEDULE_LABEL[key]}
         </p>
       </div>
 
-      <div className="space-y-6">
-        {/* Aktuellt block och klocka är sidans tydliga mittpunkt. */}
-        <div className="space-y-4">
-          <div className="max-w-[760px] mx-auto">
-            {status.active ? (
-              <div
-                className="rounded-[32px] p-4 md:p-5 flex items-center justify-center gap-5 ring-1 ring-black/5"
-                style={{ background: BLOCK_COLOR[status.active.color].soft }}
-              >
-                <div className="text-6xl md:text-7xl leading-none animate-float-bob shrink-0">
-                  {status.active.emoji}
-                </div>
-                <div className="text-left min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-                    Nu
-                  </p>
-                  <p
-                    className="text-3xl md:text-4xl font-bold font-display leading-tight truncate"
-                    style={{ color: BLOCK_COLOR[status.active.color].ink }}
-                  >
-                    {status.active.title}
-                  </p>
-                  <p className="text-lg md:text-xl font-bold text-zinc-600">
-                    {minutesLabel(status.remaining)}
-                  </p>
-                </div>
+      {/* Liten informationsruta ovanför klockan så den analoga klockan får mest plats. */}
+      {mounted && (
+        <div className="max-w-[480px] mx-auto">
+          {status.active ? (
+            <div
+              className="rounded-[24px] p-3 md:p-4 flex items-center justify-center gap-3 md:gap-4 ring-1 ring-black/5"
+              style={{ background: BLOCK_COLOR[status.active.color].soft }}
+            >
+              <div className="text-4xl md:text-5xl leading-none animate-float-bob shrink-0">
+                {status.active.emoji}
               </div>
-            ) : (
-              <div className="rounded-[32px] p-5 md:p-6 bg-white ring-1 ring-black/5 text-center">
-                <p className="text-6xl md:text-7xl leading-none">🎈</p>
-                <p className="mt-2 text-2xl md:text-3xl font-bold font-display text-zinc-600">
-                  Ledig stund
+              <div className="text-left min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                  Nu
                 </p>
-                {status.next && (
-                  <p className="text-lg font-semibold text-zinc-500">
-                    {status.next.emoji} {status.next.title} om {status.untilNext} min
-                  </p>
-                )}
+                <p
+                  className="text-xl md:text-2xl font-bold font-display leading-tight truncate"
+                  style={{ color: BLOCK_COLOR[status.active.color].ink }}
+                >
+                  {status.active.title}
+                </p>
+                <p className="text-sm md:text-base font-bold text-zinc-600">
+                  {minutesLabel(status.remaining)}
+                </p>
               </div>
-            )}
-          </div>
-
-          <div className="routine-clock-stage bg-white ring-1 ring-black/5 rounded-[40px] p-3 md:p-4 mx-auto">
-            <RoutineClock />
-          </div>
+            </div>
+          ) : (
+            <div className="rounded-[24px] p-3 md:p-4 bg-white ring-1 ring-black/5 text-center">
+              <p className="text-4xl md:text-5xl leading-none">🎈</p>
+              <p className="mt-1 text-xl md:text-2xl font-bold font-display text-zinc-600">
+                Ledig stund
+              </p>
+              {status.next && (
+                <p className="text-sm md:text-base font-semibold text-zinc-500">
+                  {status.next.emoji} {status.next.title} om {status.untilNext} min
+                </p>
+              )}
+            </div>
+          )}
         </div>
+      )}
 
-        {/* Information efter klockan, utan barnväljare eller avbockning. */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div className="routine-clock-stage bg-white ring-1 ring-black/5 rounded-[32px] p-2 md:p-3 mx-auto max-w-[980px]">
+        <RoutineClock />
+      </div>
+
+      {/* Information under klockan, utan barnväljare eller avbockning. */}
+      {mounted && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start pt-2">
           {block && (
             <div className="space-y-4">
               <div className="px-1">
@@ -146,7 +148,7 @@ export function RoutineClockPanel() {
             <DayTimeline />
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
