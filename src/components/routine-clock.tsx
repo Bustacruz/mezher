@@ -64,7 +64,7 @@ export function RoutineClock() {
     const id = status.active?.id ?? null;
     if (prevActive.current !== null && id !== prevActive.current && status.active) {
       setTransition(status.active);
-      const t = setTimeout(() => setTransition(null), 4500);
+      const t = setTimeout(() => setTransition(null), 10000);
       prevActive.current = id;
       return () => clearTimeout(t);
     }
