@@ -4,11 +4,27 @@ import { HouseUnlockCelebration } from "@/components/house-scene";
 import { DayCompleteCelebration } from "@/components/day-complete-celebration";
 import { useFamily } from "@/lib/family-store";
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  fitted = false,
+}: {
+  children: ReactNode;
+  fitted?: boolean;
+}) {
   return (
-    <div className="min-h-dvh bg-surface font-sans text-ink pb-24 md:pb-0">
+    <div
+      className={`min-h-dvh bg-surface font-sans text-ink pb-24 md:pb-0 ${
+        fitted ? "h-dvh overflow-hidden" : ""
+      }`}
+    >
       <AppHeader />
-      <main className="max-w-7xl mx-auto px-4 md:px-8 lg:px-12 py-6 md:py-10 space-y-10">
+      <main
+        className={`max-w-7xl mx-auto px-4 md:px-8 lg:px-12 ${
+          fitted
+            ? "clock-page-main py-2 md:py-3"
+            : "py-6 md:py-10 space-y-10"
+        }`}
+      >
         {children}
       </main>
       <BottomNav />

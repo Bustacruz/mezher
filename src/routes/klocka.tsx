@@ -26,7 +26,7 @@ export const Route = createFileRoute("/klocka")({
 
 function ClockPage() {
   return (
-    <AppShell>
+    <AppShell fitted>
       <RoutineClockPanel />
     </AppShell>
   );
