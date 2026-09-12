@@ -98,8 +98,8 @@ export function RoutineClock() {
 
 
   return (
-    <div className="relative w-full max-w-[860px] mx-auto">
-      <svg viewBox="0 0 200 200" className="w-full drop-shadow-sm">
+    <div className="relative w-full h-full mx-auto grid place-items-center">
+      <svg viewBox="0 0 200 200" className="routine-clock-face w-full drop-shadow-sm">
         <circle cx={R} cy={R} r={98} fill="#ffffff" />
         <circle cx={R} cy={R} r={98} fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="2" />
 
@@ -209,14 +209,14 @@ export function DayTimeline() {
   if (blocks.length === 0) return null;
 
   return (
-    <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
+    <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
       {blocks.map((b) => {
         const col = BLOCK_COLOR[b.color];
         const active = status.active?.id === b.id;
         return (
           <div
             key={b.id}
-            className={`shrink-0 rounded-[24px] px-4 py-3 min-w-[140px] text-center ${
+            className={`shrink-0 rounded-[16px] px-2.5 py-1.5 min-w-[108px] text-center ${
               active ? "ring-4 scale-[1.03]" : "ring-1 ring-black/5 opacity-80"
             } transition-transform`}
             style={{
@@ -224,8 +224,8 @@ export function DayTimeline() {
               ...(active ? { boxShadow: `0 0 0 4px ${col.hex}` } : {}),
             }}
           >
-            <div className="text-5xl leading-none">{b.emoji}</div>
-            <p className="mt-1 font-bold font-display text-sm" style={{ color: col.ink }}>
+            <div className="text-3xl leading-none">{b.emoji}</div>
+            <p className="font-bold font-display text-xs" style={{ color: col.ink }}>
               {b.title}
             </p>
             <p className="text-xs font-bold text-zinc-500 tabular-nums">
