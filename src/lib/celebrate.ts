@@ -31,12 +31,16 @@ export function onDayComplete(cb: (d: DayCompleteDetail) => void) {
   return () => window.removeEventListener(DAY_EVENT, handler);
 }
 
+/** Mjukt pling för fokusövningar och lugna nedräkningar. */
+export function playFocusChime(soft = false) {
+  playChime(soft ? [659, 784] : [523, 659, 1046], soft ? 0.18 : 0.12);
+}
+
 function playChime(notes: number[], step = 0.12) {
   try {
     const AC =
       window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new AC();
     notes.forEach((f, i) => {
       const o = ctx.createOscillator();

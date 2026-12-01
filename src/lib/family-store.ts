@@ -53,9 +53,7 @@ function defaultState(): FamilyState {
     badges: [],
   };
 
-  const mkTask = (
-    t: Omit<Task, "id" | "completedDates" | "pendingApproval">,
-  ): Task => ({
+  const mkTask = (t: Omit<Task, "id" | "completedDates" | "pendingApproval">): Task => ({
     ...t,
     id: uid(),
     completedDates: [],
@@ -63,15 +61,87 @@ function defaultState(): FamilyState {
   });
 
   const tasks: Task[] = [
-    mkTask({ childId: "all", title: "Borsta tänder", emoji: "🦷", points: 10, slot: "morgon", frequency: "daglig", requiresApproval: false }),
-    mkTask({ childId: "all", title: "Klä på sig", emoji: "👕", points: 15, slot: "morgon", frequency: "daglig", requiresApproval: false }),
-    mkTask({ childId: "all", title: "Bädda sängen", emoji: "🛏️", points: 10, slot: "morgon", frequency: "daglig", requiresApproval: false }),
-    mkTask({ childId: "all", title: "Packa skolväska", emoji: "🎒", points: 10, slot: "dag", frequency: "daglig", requiresApproval: false }),
-    mkTask({ childId: "all", title: "Städa leksaker", emoji: "🧸", points: 15, slot: "dag", frequency: "daglig", requiresApproval: true }),
-    mkTask({ childId: "all", title: "Mata husdjur", emoji: "🐶", points: 10, slot: "dag", frequency: "daglig", requiresApproval: false }),
-    mkTask({ childId: "all", title: "Duscha", emoji: "🛁", points: 15, slot: "kvall", frequency: "daglig", requiresApproval: false }),
-    mkTask({ childId: "all", title: "Borsta tänder", emoji: "🦷", points: 10, slot: "kvall", frequency: "daglig", requiresApproval: false }),
-    mkTask({ childId: "all", title: "Läsa bok", emoji: "📚", points: 20, slot: "kvall", frequency: "daglig", requiresApproval: false }),
+    mkTask({
+      childId: "all",
+      title: "Borsta tänder",
+      emoji: "🦷",
+      points: 10,
+      slot: "morgon",
+      frequency: "daglig",
+      requiresApproval: false,
+    }),
+    mkTask({
+      childId: "all",
+      title: "Klä på sig",
+      emoji: "👕",
+      points: 15,
+      slot: "morgon",
+      frequency: "daglig",
+      requiresApproval: false,
+    }),
+    mkTask({
+      childId: "all",
+      title: "Bädda sängen",
+      emoji: "🛏️",
+      points: 10,
+      slot: "morgon",
+      frequency: "daglig",
+      requiresApproval: false,
+    }),
+    mkTask({
+      childId: "all",
+      title: "Packa skolväska",
+      emoji: "🎒",
+      points: 10,
+      slot: "dag",
+      frequency: "daglig",
+      requiresApproval: false,
+    }),
+    mkTask({
+      childId: "all",
+      title: "Städa leksaker",
+      emoji: "🧸",
+      points: 15,
+      slot: "dag",
+      frequency: "daglig",
+      requiresApproval: true,
+    }),
+    mkTask({
+      childId: "all",
+      title: "Mata husdjur",
+      emoji: "🐶",
+      points: 10,
+      slot: "dag",
+      frequency: "daglig",
+      requiresApproval: false,
+    }),
+    mkTask({
+      childId: "all",
+      title: "Duscha",
+      emoji: "🛁",
+      points: 15,
+      slot: "kvall",
+      frequency: "daglig",
+      requiresApproval: false,
+    }),
+    mkTask({
+      childId: "all",
+      title: "Borsta tänder",
+      emoji: "🦷",
+      points: 10,
+      slot: "kvall",
+      frequency: "daglig",
+      requiresApproval: false,
+    }),
+    mkTask({
+      childId: "all",
+      title: "Läsa bok",
+      emoji: "📚",
+      points: 20,
+      slot: "kvall",
+      frequency: "daglig",
+      requiresApproval: false,
+    }),
   ];
 
   const rewards: Reward[] = [
@@ -479,11 +549,7 @@ export function removeChild(id: string) {
 
 // ---------- Märken ----------
 /** Sätter manuell progress för ett märke. null = tillbaka till automatiskt värde. */
-export function setBadgeProgress(
-  childId: string,
-  badgeId: string,
-  value: number | null,
-) {
+export function setBadgeProgress(childId: string, badgeId: string, value: number | null) {
   set((s) => ({
     ...s,
     children: s.children.map((c) => {
@@ -500,10 +566,7 @@ export function setBadgeProgress(
 export function addTask(t: Omit<Task, "id" | "completedDates" | "pendingApproval">) {
   set((s) => ({
     ...s,
-    tasks: [
-      ...s.tasks,
-      { ...t, id: uid(), completedDates: [], pendingApproval: [] },
-    ],
+    tasks: [...s.tasks, { ...t, id: uid(), completedDates: [], pendingApproval: [] }],
   }));
 }
 
@@ -525,11 +588,7 @@ export function moveTask(id: string, dir: -1 | 1) {
     if (idx === -1) return s;
     const slot = s.tasks[idx].slot;
     let swap = -1;
-    for (
-      let i = idx + dir;
-      i >= 0 && i < s.tasks.length;
-      i += dir
-    ) {
+    for (let i = idx + dir; i >= 0 && i < s.tasks.length; i += dir) {
       if (s.tasks[i].slot === slot) {
         swap = i;
         break;
@@ -552,9 +611,7 @@ export function isTaskDoneToday(task: Task, childId: string): boolean {
 }
 
 export function isTaskPending(task: Task, childId: string): boolean {
-  return task.pendingApproval.some(
-    (p) => p.childId === childId && p.date === today(),
-  );
+  return task.pendingApproval.some((p) => p.childId === childId && p.date === today());
 }
 
 function bumpStreak(child: Child, taskId: string): Child {
@@ -601,11 +658,7 @@ export function completeTask(taskId: string, childId: string) {
   });
 }
 
-function applyCompletion(
-  s: FamilyState,
-  taskId: string,
-  childId: string,
-): FamilyState {
+function applyCompletion(s: FamilyState, taskId: string, childId: string): FamilyState {
   const task = s.tasks.find((t) => t.id === taskId);
   if (!task) return s;
   const t = today();
@@ -629,10 +682,7 @@ function applyCompletion(
       return {
         ...bumped,
         points: c.points + task.points,
-        history: [
-          ...c.history,
-          { date: t, taskId, points: task.points },
-        ].slice(-500),
+        history: [...c.history, { date: t, taskId, points: task.points }].slice(-500),
       };
     }),
     familyPoints: s.familyPoints + task.points,
@@ -668,10 +718,7 @@ export function uncompleteTask(taskId: string, childId: string, date?: string) {
           .map((h, i) => ({ h, i }))
           .filter(({ h }) => h.taskId === taskId && h.date === d)
           .pop()?.i;
-        const history =
-          idx === undefined
-            ? c.history
-            : c.history.filter((_, i) => i !== idx);
+        const history = idx === undefined ? c.history : c.history.filter((_, i) => i !== idx);
         const streak = c.streaks[taskId];
         return {
           ...c,
@@ -700,9 +747,7 @@ export function uncompleteTask(taskId: string, childId: string, date?: string) {
 }
 
 /** Alla avbockningar idag, för föräldraläget. */
-export function completedToday(
-  s: FamilyState,
-): { task: Task; childId: string }[] {
+export function completedToday(s: FamilyState): { task: Task; childId: string }[] {
   const d = today();
   const out: { task: Task; childId: string }[] = [];
   for (const t of s.tasks) {
@@ -780,21 +825,14 @@ export function contributeToGoal(goalId: string, amount: number) {
   set((s) => ({
     ...s,
     goals: s.goals.map((g) =>
-      g.id === goalId
-        ? { ...g, progress: Math.min(g.target, g.progress + amount) }
-        : g,
+      g.id === goalId ? { ...g, progress: Math.min(g.target, g.progress + amount) } : g,
     ),
   }));
 }
 
 // ---------- Helpers ----------
-export function tasksForChild(
-  s: FamilyState,
-  childId: string,
-): Task[] {
-  return s.tasks.filter(
-    (t) => t.childId === "all" || t.childId === childId,
-  );
+export function tasksForChild(s: FamilyState, childId: string): Task[] {
+  return s.tasks.filter((t) => t.childId === "all" || t.childId === childId);
 }
 
 export function todayString() {
@@ -803,9 +841,7 @@ export function todayString() {
 
 export function pointsToday(child: Child): number {
   const t = today();
-  return child.history
-    .filter((h) => h.date === t)
-    .reduce((sum, h) => sum + h.points, 0);
+  return child.history.filter((h) => h.date === t).reduce((sum, h) => sum + h.points, 0);
 }
 
 export function pointsThisWeek(child: Child): number {
@@ -813,27 +849,52 @@ export function pointsThisWeek(child: Child): number {
   const start = new Date(now);
   start.setDate(now.getDate() - 6);
   const startStr = start.toISOString().slice(0, 10);
-  return child.history
-    .filter((h) => h.date >= startStr)
-    .reduce((sum, h) => sum + h.points, 0);
+  return child.history.filter((h) => h.date >= startStr).reduce((sum, h) => sum + h.points, 0);
 }
 
 export function bestStreak(child: Child): number {
-  return Object.values(child.streaks).reduce(
-    (m, s) => Math.max(m, s.current),
-    0,
-  );
+  return Object.values(child.streaks).reduce((m, s) => Math.max(m, s.current), 0);
 }
 
-export function progressToday(
-  s: FamilyState,
-  childId: string,
-): { done: number; total: number } {
-  const list = tasksForChild(s, childId).filter(
-    (t) => t.frequency === "daglig",
-  );
+export function progressToday(s: FamilyState, childId: string): { done: number; total: number } {
+  const list = tasksForChild(s, childId).filter((t) => t.frequency === "daglig");
   const done = list.filter((t) => isTaskDoneToday(t, childId)).length;
   return { done, total: list.length };
+}
+
+// ---------- Fokus ----------
+/** Lägger till fokusstjärnor överallt där vanliga uppgiftspoäng räknas. */
+export function applyFocusStars(
+  s: FamilyState,
+  childId: string,
+  activity: string,
+  points: number,
+  date = today(),
+): FamilyState {
+  const pts = Math.max(0, Math.round(points));
+  if (pts === 0 || !s.children.some((c) => c.id === childId)) return s;
+  return {
+    ...s,
+    children: s.children.map((c) =>
+      c.id === childId
+        ? {
+            ...c,
+            points: c.points + pts,
+            history: [...c.history, { date, taskId: `fokus:${activity}`, points: pts }].slice(-500),
+          }
+        : c,
+    ),
+    familyPoints: s.familyPoints + pts,
+    lifetimeStars: s.lifetimeStars + pts,
+    goals: s.goals.map((g) => ({
+      ...g,
+      progress: Math.min(g.target, g.progress + pts),
+    })),
+  };
+}
+
+export function awardFocusStars(childId: string, activity: string, points: number) {
+  set((s) => applyFocusStars(s, childId, activity, points));
 }
 
 // ---------- Familj ----------
@@ -848,9 +909,7 @@ export function addChallenge(c: Omit<Challenge, "id">) {
 export function updateChallenge(id: string, patch: Partial<Challenge>) {
   set((s) => ({
     ...s,
-    challenges: s.challenges.map((c) =>
-      c.id === id ? { ...c, ...patch } : c,
-    ),
+    challenges: s.challenges.map((c) => (c.id === id ? { ...c, ...patch } : c)),
   }));
 }
 export function removeChallenge(id: string) {
@@ -870,9 +929,7 @@ export function awardSuperpower(challengeId: string, childId: string) {
           ? { ...c, awards: [...(c.awards ?? []), { date: today(), childId }] }
           : c,
       ),
-      children: s.children.map((c) =>
-        c.id === childId ? { ...c, points: c.points + pts } : c,
-      ),
+      children: s.children.map((c) => (c.id === childId ? { ...c, points: c.points + pts } : c)),
       familyPoints: s.familyPoints + pts,
       lifetimeStars: s.lifetimeStars + pts,
       goals: s.goals.map((g) => ({
@@ -929,14 +986,10 @@ export function challengeValue(c: Challenge, child: Child): number {
   if (c.metric === "streak") return bestStreak(child);
   const from = periodStart(c.period);
   if (c.metric === "karaktar") {
-    return (c.awards ?? []).filter(
-      (a) => a.childId === child.id && a.date >= from,
-    ).length;
+    return (c.awards ?? []).filter((a) => a.childId === child.id && a.date >= from).length;
   }
   const rows = child.history.filter((h) => h.date >= from);
-  return c.metric === "poang"
-    ? rows.reduce((sum, h) => sum + h.points, 0)
-    : rows.length;
+  return c.metric === "poang" ? rows.reduce((sum, h) => sum + h.points, 0) : rows.length;
 }
 
 export function challengeMedal(
@@ -945,28 +998,14 @@ export function challengeMedal(
 ): { value: number; medal: MedalLevel | null; next: number | null } {
   const value = challengeValue(c, child);
   const medal: MedalLevel | null =
-    value >= c.gold
-      ? "guld"
-      : value >= c.silver
-        ? "silver"
-        : value >= c.bronze
-          ? "brons"
-          : null;
+    value >= c.gold ? "guld" : value >= c.silver ? "silver" : value >= c.bronze ? "brons" : null;
   const next =
-    value < c.bronze
-      ? c.bronze
-      : value < c.silver
-        ? c.silver
-        : value < c.gold
-          ? c.gold
-          : null;
+    value < c.bronze ? c.bronze : value < c.silver ? c.silver : value < c.gold ? c.gold : null;
   return { value, medal, next };
 }
 
 export function challengesForChild(s: FamilyState, childId: string) {
-  return s.challenges.filter(
-    (c) => c.childId === "all" || c.childId === childId,
-  );
+  return s.challenges.filter((c) => c.childId === "all" || c.childId === childId);
 }
 
 // ---------- Huset ----------

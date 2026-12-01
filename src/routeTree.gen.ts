@@ -9,32 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SuperkrafterRouteImport } from './routes/superkrafter'
-import { Route as MalRouteImport } from './routes/mal'
-import { Route as KlockaRouteImport } from './routes/klocka'
-import { Route as HusetRouteImport } from './routes/huset'
-import { Route as ForalderRouteImport } from './routes/foralder'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as FokusRouteImport } from './routes/fokus'
+import { Route as ForalderRouteImport } from './routes/foralder'
+import { Route as HusetRouteImport } from './routes/huset'
+import { Route as KlockaRouteImport } from './routes/klocka'
+import { Route as MalRouteImport } from './routes/mal'
+import { Route as SuperkrafterRouteImport } from './routes/superkrafter'
 import { Route as BarnIdRouteImport } from './routes/barn.$id'
 
-const SuperkrafterRoute = SuperkrafterRouteImport.update({
-  id: '/superkrafter',
-  path: '/superkrafter',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MalRoute = MalRouteImport.update({
-  id: '/mal',
-  path: '/mal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KlockaRoute = KlockaRouteImport.update({
-  id: '/klocka',
-  path: '/klocka',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HusetRoute = HusetRouteImport.update({
-  id: '/huset',
-  path: '/huset',
+const FokusRoute = FokusRouteImport.update({
+  id: '/fokus',
+  path: '/fokus',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForalderRoute = ForalderRouteImport.update({
@@ -42,9 +33,24 @@ const ForalderRoute = ForalderRouteImport.update({
   path: '/foralder',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const HusetRoute = HusetRouteImport.update({
+  id: '/huset',
+  path: '/huset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KlockaRoute = KlockaRouteImport.update({
+  id: '/klocka',
+  path: '/klocka',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MalRoute = MalRouteImport.update({
+  id: '/mal',
+  path: '/mal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuperkrafterRoute = SuperkrafterRouteImport.update({
+  id: '/superkrafter',
+  path: '/superkrafter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BarnIdRoute = BarnIdRouteImport.update({
@@ -55,6 +61,7 @@ const BarnIdRoute = BarnIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/fokus': typeof FokusRoute
   '/foralder': typeof ForalderRoute
   '/huset': typeof HusetRoute
   '/klocka': typeof KlockaRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/fokus': typeof FokusRoute
   '/foralder': typeof ForalderRoute
   '/huset': typeof HusetRoute
   '/klocka': typeof KlockaRoute
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/fokus': typeof FokusRoute
   '/foralder': typeof ForalderRoute
   '/huset': typeof HusetRoute
   '/klocka': typeof KlockaRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/fokus'
     | '/foralder'
     | '/huset'
     | '/klocka'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/fokus'
     | '/foralder'
     | '/huset'
     | '/klocka'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/fokus'
     | '/foralder'
     | '/huset'
     | '/klocka'
@@ -113,6 +125,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  FokusRoute: typeof FokusRoute
   ForalderRoute: typeof ForalderRoute
   HusetRoute: typeof HusetRoute
   KlockaRoute: typeof KlockaRoute
@@ -123,32 +136,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/superkrafter': {
-      id: '/superkrafter'
-      path: '/superkrafter'
-      fullPath: '/superkrafter'
-      preLoaderRoute: typeof SuperkrafterRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/mal': {
-      id: '/mal'
-      path: '/mal'
-      fullPath: '/mal'
-      preLoaderRoute: typeof MalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/klocka': {
-      id: '/klocka'
-      path: '/klocka'
-      fullPath: '/klocka'
-      preLoaderRoute: typeof KlockaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/huset': {
-      id: '/huset'
-      path: '/huset'
-      fullPath: '/huset'
-      preLoaderRoute: typeof HusetRouteImport
+    '/fokus': {
+      id: '/fokus'
+      path: '/fokus'
+      fullPath: '/fokus'
+      preLoaderRoute: typeof FokusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/foralder': {
@@ -158,11 +157,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForalderRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/huset': {
+      id: '/huset'
+      path: '/huset'
+      fullPath: '/huset'
+      preLoaderRoute: typeof HusetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/klocka': {
+      id: '/klocka'
+      path: '/klocka'
+      fullPath: '/klocka'
+      preLoaderRoute: typeof KlockaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mal': {
+      id: '/mal'
+      path: '/mal'
+      fullPath: '/mal'
+      preLoaderRoute: typeof MalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/superkrafter': {
+      id: '/superkrafter'
+      path: '/superkrafter'
+      fullPath: '/superkrafter'
+      preLoaderRoute: typeof SuperkrafterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/barn/$id': {
@@ -177,6 +197,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  FokusRoute: FokusRoute,
   ForalderRoute: ForalderRoute,
   HusetRoute: HusetRoute,
   KlockaRoute: KlockaRoute,
