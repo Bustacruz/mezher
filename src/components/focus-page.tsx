@@ -1,60 +1,27 @@
 import { useState } from "react";
 import { BrainGames } from "@/components/focus-brain-games";
-import { ChildAvatar } from "@/components/child-avatar";
 import { OneThingMode } from "@/components/focus-one-thing";
 import { useFamily } from "@/lib/family-store";
-import { COLOR_MAP } from "@/lib/family-types";
 
 type FocusMode = "one" | "games";
 
 export function FocusPage() {
   const state = useFamily();
-  const [selectedId, setSelectedId] = useState("");
   const [mode, setMode] = useState<FocusMode>("one");
-  const child = state.children.find((item) => item.id === selectedId) ?? state.children[0];
-
-  if (!child) {
-    return (
-      <div className="rounded-[32px] bg-card p-10 text-center ring-2 ring-border">
-        <div className="text-7xl">🎯</div>
-        <p className="mt-4 font-display text-2xl font-semibold text-ink">
-          Lägg till ett barn i föräldraläget först
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <section aria-label="Välj barn" className="space-y-3">
-        <div className="grid grid-cols-3 gap-2 sm:gap-4">
-          {state.children.map((item) => {
-            const selected = item.id === child.id;
-            const colors = COLOR_MAP[item.color];
-            return (
-              <button
-                key={item.id}
-                onClick={() => setSelectedId(item.id)}
-                aria-pressed={selected}
-                className={`flex min-w-0 flex-col items-center gap-2 rounded-[28px] px-2 py-4 ring-2 transition-transform active:scale-[0.98] sm:flex-row sm:justify-center sm:gap-3 sm:px-4 ${
-                  selected ? `${colors.soft} ${colors.ring}` : "bg-card ring-border"
-                }`}
-              >
-                <ChildAvatar child={item} size={64} />
-                <span className="min-w-0 text-center sm:text-left">
-                  <span
-                    className={`block truncate font-display text-lg font-semibold ${selected ? colors.text : "text-ink"}`}
-                  >
-                    {item.name}
-                  </span>
-                  <span className="block text-sm font-bold text-accent-strong">
-                    {item.points} ⭐
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+      <section
+        aria-label="Familjens stjärnor"
+        className="flex items-center justify-center gap-3 rounded-[28px] bg-card px-4 py-4 ring-2 ring-border"
+      >
+        <span className="text-4xl" aria-hidden="true">
+          👨‍👩‍👧‍👦
+        </span>
+        <span className="font-display text-xl font-semibold text-ink">Tillsammans</span>
+        <span className="rounded-full bg-accent px-4 py-1 text-lg font-bold text-accent-strong">
+          {state.familyPoints} ⭐
+        </span>
       </section>
 
       <div
@@ -84,9 +51,7 @@ export function FocusPage() {
         </button>
       </div>
 
-      <main key={`${child.id}-${mode}`}>
-        {mode === "one" ? <OneThingMode child={child} /> : <BrainGames child={child} />}
-      </main>
+      <main key={mode}>{mode === "one" ? <OneThingMode /> : <BrainGames />}</main>
     </div>
   );
 }

@@ -129,6 +129,15 @@ export interface FamilyState {
   parentPin: string;
   /** Tidsblock för rutinklockan. */
   timeBlocks: TimeBlock[];
+  /** Gemensamma inställningar för Fokus-sidan. */
+  focusSettings: FocusSettings;
+}
+
+export interface FocusSettings {
+  /** Tid för fokuskortet i minuter. */
+  minutes: number;
+  /** Stjärnor till familjepotten när en uppgift klaras inom tiden. */
+  bonusStars: number;
 }
 
 export const MEDAL_STYLE: Record<

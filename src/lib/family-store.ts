@@ -337,6 +337,7 @@ function defaultState(): FamilyState {
     lifetimeStars: 655,
     seenHouseLevel: houseLevelFor(655),
     parentPin: "1234",
+    focusSettings: { minutes: 5, bonusStars: 5 },
   };
 }
 
@@ -403,6 +404,7 @@ function migrate(s: Partial<FamilyState>): FamilyState {
     seenHouseLevel: s.seenHouseLevel ?? houseLevelFor(lifetimeStars),
     parentPin: s.parentPin ?? base.parentPin,
     timeBlocks: s.timeBlocks ?? base.timeBlocks,
+    focusSettings: { ...base.focusSettings, ...s.focusSettings },
   };
 }
 
@@ -863,27 +865,18 @@ export function progressToday(s: FamilyState, childId: string): { done: number; 
 }
 
 // ---------- Fokus ----------
-/** Lägger till fokusstjärnor överallt där vanliga uppgiftspoäng räknas. */
+export const FOCUS_OWNER = "familj";
+
+/** Fokusstjärnor går till familjens gemensamma pott (och därmed huset och familjemålen). */
 export function applyFocusStars(
   s: FamilyState,
-  childId: string,
-  activity: string,
+  _activity: string,
   points: number,
-  date = today(),
 ): FamilyState {
   const pts = Math.max(0, Math.round(points));
-  if (pts === 0 || !s.children.some((c) => c.id === childId)) return s;
+  if (pts === 0) return s;
   return {
     ...s,
-    children: s.children.map((c) =>
-      c.id === childId
-        ? {
-            ...c,
-            points: c.points + pts,
-            history: [...c.history, { date, taskId: `fokus:${activity}`, points: pts }].slice(-500),
-          }
-        : c,
-    ),
     familyPoints: s.familyPoints + pts,
     lifetimeStars: s.lifetimeStars + pts,
     goals: s.goals.map((g) => ({
@@ -893,8 +886,42 @@ export function applyFocusStars(
   };
 }
 
-export function awardFocusStars(childId: string, activity: string, points: number) {
-  set((s) => applyFocusStars(s, childId, activity, points));
+export function awardFocusStars(activity: string, points: number) {
+  set((s) => applyFocusStars(s, activity, points));
+}
+
+/** Gemensamma fokusuppgifter: en per titel, oavsett vilket barn de tillhör. */
+export function sharedFocusTasks(s: FamilyState): Task[] {
+  const seen = new Set<string>();
+  return s.tasks.filter((t) => {
+    const key = `${t.emoji}|${t.title.trim().toLowerCase()}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** Bockar av en gemensam fokusuppgift för idag och ger uppgiftens stjärnor till familjepotten. */
+export function applyFocusTaskDone(s: FamilyState, taskId: string, date = today()): FamilyState {
+  const task = s.tasks.find((t) => t.id === taskId);
+  if (!task) return s;
+  const key = taskDoneKey(taskId, FOCUS_OWNER, date);
+  if (task.completedDates.includes(key)) return s;
+  const withDone = {
+    ...s,
+    tasks: s.tasks.map((t) =>
+      t.id === taskId ? { ...t, completedDates: [...t.completedDates, key] } : t,
+    ),
+  };
+  return applyFocusStars(withDone, "uppgift", task.points);
+}
+
+export function completeFocusTask(taskId: string) {
+  set((s) => applyFocusTaskDone(s, taskId));
+}
+
+export function updateFocusSettings(patch: Partial<FamilyState["focusSettings"]>) {
+  set((s) => ({ ...s, focusSettings: { ...s.focusSettings, ...patch } }));
 }
 
 // ---------- Familj ----------

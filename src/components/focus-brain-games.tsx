@@ -4,7 +4,6 @@ import { useNow } from "@/hooks/use-now";
 import { playFocusChime } from "@/lib/celebrate";
 import { fireConfetti } from "@/lib/confetti";
 import { awardFocusStars } from "@/lib/family-store";
-import type { Child } from "@/lib/family-types";
 import { createDetectiveMission, type DetectiveItem, FOCUS_RULES } from "@/lib/focus-rules";
 
 type GameId = "statue" | "memory" | "detective";
@@ -43,7 +42,7 @@ const GAMES: {
   },
 ];
 
-export function BrainGames({ child }: { child: Child }) {
+export function BrainGames() {
   const [selected, setSelected] = useState<GameId | null>(null);
 
   if (selected) {
@@ -63,9 +62,9 @@ export function BrainGames({ child }: { child: Child }) {
             </div>
             <h3 className="mt-3 font-display text-2xl font-semibold text-ink">{game?.title}</h3>
           </div>
-          {selected === "statue" && <StatueGame child={child} />}
-          {selected === "memory" && <MemoryGame child={child} />}
-          {selected === "detective" && <DetectiveGame child={child} />}
+          {selected === "statue" && <StatueGame />}
+          {selected === "memory" && <MemoryGame />}
+          {selected === "detective" && <DetectiveGame />}
         </div>
       </div>
     );
@@ -93,7 +92,7 @@ export function BrainGames({ child }: { child: Child }) {
   );
 }
 
-function StatueGame({ child }: { child: Child }) {
+function StatueGame() {
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(false);
   const [endAt, setEndAt] = useState(0);
@@ -112,11 +111,11 @@ function StatueGame({ child }: { child: Child }) {
     setDone(true);
     if (!awarded.current) {
       awarded.current = true;
-      awardFocusStars(child.id, "staty", FOCUS_RULES.statueStars);
+      awardFocusStars("staty", FOCUS_RULES.statueStars);
     }
     playFocusChime();
     fireConfetti();
-  }, [child.id, endAt, now, running]);
+  }, [endAt, now, running]);
 
   const toggle = () => {
     if (running) {
@@ -160,7 +159,7 @@ function StatueGame({ child }: { child: Child }) {
   );
 }
 
-function DetectiveGame({ child }: { child: Child }) {
+function DetectiveGame() {
   const [mission, setMission] = useState<DetectiveItem[]>([]);
   const [done, setDone] = useState(false);
   const awarded = useRef(false);
@@ -174,7 +173,7 @@ function DetectiveGame({ child }: { child: Child }) {
   const complete = () => {
     if (awarded.current || mission.length !== FOCUS_RULES.detectiveItemCount) return;
     awarded.current = true;
-    awardFocusStars(child.id, "detektiv", FOCUS_RULES.detectiveStars);
+    awardFocusStars("detektiv", FOCUS_RULES.detectiveStars);
     setDone(true);
     fireConfetti();
     playFocusChime();

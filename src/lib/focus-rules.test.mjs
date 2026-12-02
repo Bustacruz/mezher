@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyFocusStars } from "./family-store";
+import { applyFocusStars, applyFocusTaskDone, sharedFocusTasks } from "./family-store";
 import {
   createDetectiveMission,
   createMemorySequence,
@@ -72,19 +72,33 @@ describe("Fokusregler", () => {
     expect(mission.map((item) => item.label)).toEqual(["En strumpa", "En sked", "En bok"]);
   });
 
-  it("lägger fokusstjärnor på barn, familj, hus, historik och mål", () => {
-    const next = applyFocusStars(testState(), "barn-1", "tidsbonus", 5, "2026-12-01");
-    expect(next.children[0]?.points).toBe(15);
+  it("lägger fokusstjärnor i familjens gemensamma pott, inte på barnet", () => {
+    const next = applyFocusStars(testState(), "tidsbonus", 5);
+    expect(next.children[0]?.points).toBe(10);
     expect(next.familyPoints).toBe(25);
     expect(next.lifetimeStars).toBe(45);
     expect(next.goals[0]?.progress).toBe(30);
-    expect(next.children[0]?.history).toEqual([
-      { date: "2026-12-01", taskId: "fokus:tidsbonus", points: 5 },
-    ]);
   });
 
-  it("ger inga stjärnor till ett barn som inte finns", () => {
-    const original = testState();
-    expect(applyFocusStars(original, "saknas", "staty", 5)).toBe(original);
+  it("ger uppgiftens stjärnor till potten en gång per dag för gemensam fokusuppgift", () => {
+    const state = {
+      ...testState(),
+      tasks: [
+        { id: "u1", childId: "barn-1", title: "Borsta tänder", emoji: "🦷", points: 3,
+          slot: "morgon", frequency: "daglig", requiresApproval: false,
+          completedDates: [], pendingApproval: [] },
+      ],
+    };
+    const once = applyFocusTaskDone(state, "u1", "2026-12-01");
+    expect(once.familyPoints).toBe(23);
+    expect(once.children[0]?.points).toBe(10);
+    expect(applyFocusTaskDone(once, "u1", "2026-12-01")).toBe(once);
+  });
+
+  it("delar uppgifter med samma namn mellan barnen", () => {
+    const base = { childId: "x", emoji: "🦷", title: "Borsta tänder", points: 1, slot: "morgon",
+      frequency: "daglig", requiresApproval: false, completedDates: [], pendingApproval: [] };
+    const state = { ...testState(), tasks: [{ ...base, id: "a" }, { ...base, id: "b", childId: "y" }] };
+    expect(sharedFocusTasks(state).map((t) => t.id)).toEqual(["a"]);
   });
 });

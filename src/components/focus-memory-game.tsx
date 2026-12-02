@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { playFocusChime } from "@/lib/celebrate";
 import { fireConfetti } from "@/lib/confetti";
 import { awardFocusStars } from "@/lib/family-store";
-import type { Child } from "@/lib/family-types";
 import { createMemorySequence, FOCUS_RULES, MEMORY_ICONS } from "@/lib/focus-rules";
 
 type MemoryPhase = "idle" | "showing" | "input" | "levelDone" | "lost" | "won";
@@ -14,7 +13,7 @@ const BUTTON_COLORS = [
   "bg-kid-pink-soft",
 ] as const;
 
-export function MemoryGame({ child }: { child: Child }) {
+export function MemoryGame() {
   const [phase, setPhase] = useState<MemoryPhase>("idle");
   const [level, setLevel] = useState(1);
   const [sequence, setSequence] = useState<number[]>([]);
@@ -79,7 +78,7 @@ export function MemoryGame({ child }: { child: Child }) {
     }
     if (!awarded.current) {
       awarded.current = true;
-      awardFocusStars(child.id, "minnesleken", FOCUS_RULES.memoryStars);
+      awardFocusStars("minnesleken", FOCUS_RULES.memoryStars);
     }
     setPhase("won");
     fireConfetti();

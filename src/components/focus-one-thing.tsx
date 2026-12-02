@@ -1,30 +1,25 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ChildAvatar } from "@/components/child-avatar";
 import { useNow } from "@/hooks/use-now";
 import { celebrateTask, playFocusChime } from "@/lib/celebrate";
 import { fireConfetti } from "@/lib/confetti";
 import {
   awardFocusStars,
-  completeTask,
+  completeFocusTask,
+  FOCUS_OWNER,
   isTaskDoneToday,
-  isTaskPending,
-  tasksForChild,
+  sharedFocusTasks,
+  updateFocusSettings,
   useFamily,
 } from "@/lib/family-store";
-import type { Child } from "@/lib/family-types";
 import { earnsTimeBonus, FOCUS_RULES } from "@/lib/focus-rules";
 
-type TimerMinutes = (typeof FOCUS_RULES.timerOptionsMinutes)[number];
-
-export function OneThingMode({ child }: { child: Child }) {
+export function OneThingMode() {
   const state = useFamily();
-  const [minutes, setMinutes] = useState<TimerMinutes>(5);
-  const [deadline, setDeadline] = useState(() => Date.now() + 5 * 60 * 1000);
+  const { minutes, bonusStars } = state.focusSettings;
+  const [deadline, setDeadline] = useState(() => Date.now() + minutes * 60 * 1000);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const completedTaskRef = useRef<string | null>(null);
-  const tasks = tasksForChild(state, child.id).filter(
-    (task) => !isTaskDoneToday(task, child.id) && !isTaskPending(task, child.id),
-  );
+  const tasks = sharedFocusTasks(state).filter((task) => !isTaskDoneToday(task, FOCUS_OWNER));
   const current = tasks[0];
   const currentId = current?.id;
   const now = useNow(Boolean(current));
@@ -40,9 +35,9 @@ export function OneThingMode({ child }: { child: Child }) {
     if (!current || completedTaskRef.current === current.id) return;
     completedTaskRef.current = current.id;
     const bonus = earnsTimeBonus(Date.now(), deadline);
-    completeTask(current.id, child.id);
-    if (bonus) {
-      awardFocusStars(child.id, "tidsbonus", FOCUS_RULES.timeBonusStars);
+    completeFocusTask(current.id);
+    if (bonus && bonusStars > 0) {
+      awardFocusStars("tidsbonus", bonusStars);
       fireConfetti();
     }
     celebrateTask(buttonRef.current);
@@ -50,21 +45,21 @@ export function OneThingMode({ child }: { child: Child }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-center gap-2" aria-label="Välj tid">
-        {FOCUS_RULES.timerOptionsMinutes.map((option) => (
-          <button
-            key={option}
-            onClick={() => setMinutes(option)}
-            aria-pressed={minutes === option}
-            className={`min-h-12 min-w-20 rounded-2xl px-4 text-base font-bold transition-transform active:scale-95 ${
-              minutes === option
-                ? "bg-brand text-primary-foreground"
-                : "bg-card text-muted-foreground ring-2 ring-border"
-            }`}
-          >
-            {option} min
-          </button>
-        ))}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <NumberSetting
+          label="⏱️ Tid (minuter)"
+          value={minutes}
+          min={1}
+          max={120}
+          onChange={(value) => updateFocusSettings({ minutes: value })}
+        />
+        <NumberSetting
+          label="⭐ Tidsbonus (stjärnor)"
+          value={bonusStars}
+          min={0}
+          max={100}
+          onChange={(value) => updateFocusSettings({ bonusStars: value })}
+        />
       </div>
 
       {current ? (
@@ -83,7 +78,7 @@ export function OneThingMode({ child }: { child: Child }) {
                 {current.title}
               </h3>
               <p className="text-sm font-semibold text-accent-strong">
-                +{FOCUS_RULES.timeBonusStars} ⭐ tidsbonus
+                +{current.points} ⭐{bonusStars > 0 ? ` • +${bonusStars} ⭐ tidsbonus` : ""}
               </p>
             </div>
             <button
@@ -91,7 +86,7 @@ export function OneThingMode({ child }: { child: Child }) {
               onClick={finish}
               className="min-h-20 w-full max-w-md rounded-3xl bg-kid-green px-6 py-5 text-2xl font-bold text-primary-foreground shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
             >
-              Jag är klar! ✓
+              Vi är klara! ✓
             </button>
           </div>
         </div>
@@ -101,18 +96,83 @@ export function OneThingMode({ child }: { child: Child }) {
             🎉
           </div>
           <h3 className="font-display text-3xl font-semibold text-ink">Alla klara!</h3>
-          <ChildAvatar child={child} size={72} />
         </div>
       )}
 
-      <QuietChews child={child} />
+      <QuietChews />
+    </div>
+  );
+}
+
+function NumberSetting({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => setDraft(String(value)), [value]);
+  const clamp = (n: number) => Math.max(min, Math.min(max, Math.round(n)));
+  const commit = (text: string) => {
+    const n = Number(text);
+    if (text.trim() === "" || !Number.isFinite(n)) {
+      setDraft(String(value));
+      return;
+    }
+    onChange(clamp(n));
+  };
+  const id = `focus-${label.replace(/[^a-zåäö]/gi, "")}`;
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[24px] bg-card p-3 ring-2 ring-border">
+      <label htmlFor={id} className="min-w-0 truncate pl-2 font-semibold text-ink">
+        {label}
+      </label>
+      <div className="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onChange(clamp(value - 1))}
+          aria-label={`Minska ${label}`}
+          className="size-12 rounded-2xl bg-muted text-2xl font-bold text-ink active:scale-95"
+        >
+          −
+        </button>
+        <input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={(e) => commit(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commit(e.currentTarget.value);
+          }}
+          className="h-12 w-16 rounded-2xl bg-muted text-center text-xl font-bold text-ink"
+        />
+        <button
+          type="button"
+          onClick={() => onChange(clamp(value + 1))}
+          aria-label={`Öka ${label}`}
+          className="size-12 rounded-2xl bg-muted text-2xl font-bold text-ink active:scale-95"
+        >
+          +
+        </button>
+      </div>
     </div>
   );
 }
 
 type QuietPhase = "idle" | "quiet" | "talk";
 
-function QuietChews({ child }: { child: Child }) {
+function QuietChews() {
   const [phase, setPhase] = useState<QuietPhase>("idle");
   const [endAt, setEndAt] = useState(0);
   const awarded = useRef(false);
@@ -128,7 +188,7 @@ function QuietChews({ child }: { child: Child }) {
     if (phase === "quiet") {
       if (!awarded.current) {
         awarded.current = true;
-        awardFocusStars(child.id, "tysta-tuggor", FOCUS_RULES.quietStars);
+        awardFocusStars("tysta-tuggor", FOCUS_RULES.quietStars);
       }
       playFocusChime(true);
       setPhase("talk");
@@ -137,7 +197,7 @@ function QuietChews({ child }: { child: Child }) {
     }
     playFocusChime(true);
     setPhase("idle");
-  }, [child.id, endAt, now, phase]);
+  }, [endAt, now, phase]);
 
   const toggle = () => {
     if (active) {
