@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyFocusStars, applyFocusTaskDone, sharedFocusTasks } from "./family-store";
+import { applyFocusStars, applyFocusTaskDone, applyFocusTaskDoneForAll, sharedFocusTasks } from "./family-store";
 import {
   createDetectiveMission,
   createMemorySequence,
@@ -100,5 +100,19 @@ describe("Fokusregler", () => {
       frequency: "daglig", requiresApproval: false, completedDates: [], pendingApproval: [] };
     const state = { ...testState(), tasks: [{ ...base, id: "a" }, { ...base, id: "b", childId: "y" }] };
     expect(sharedFocusTasks(state).map((t) => t.id)).toEqual(["a"]);
+  });
+
+  it("bockar av uppgiften för alla barn och lägger bonus i potten en gång", () => {
+    const base = { emoji: "🦷", title: "Borsta tänder", points: 1, slot: "morgon",
+      frequency: "daglig", requiresApproval: false, completedDates: [], pendingApproval: [] };
+    const st = { ...testState(),
+      children: [...testState().children, { ...testState().children[0], id: "barn-2" }],
+      tasks: [{ ...base, id: "a", childId: "barn-1" }, { ...base, id: "b", childId: "barn-2" }] };
+    const next = applyFocusTaskDoneForAll(st, "a", 5, "2026-12-03");
+    expect(next.tasks[0].completedDates).toEqual(["a:barn-1:2026-12-03"]);
+    expect(next.tasks[1].completedDates).toEqual(["b:barn-2:2026-12-03"]);
+    expect(next.familyPoints).toBe(25);
+    expect(next.children[0].points).toBe(10);
+    expect(applyFocusTaskDoneForAll(next, "a", 5, "2026-12-03")).toBe(next);
   });
 });

@@ -916,6 +916,64 @@ export function applyFocusTaskDone(s: FamilyState, taskId: string, date = today(
   return applyFocusStars(withDone, "uppgift", task.points);
 }
 
+function focusKey(t: Task) {
+  return `${t.emoji}|${t.title.trim().toLowerCase()}`;
+}
+
+/** Barn som en gemensam fokusuppgift gäller (alla barn med en uppgift med samma namn). */
+function focusTargets(s: FamilyState, taskId: string): { task: Task; childId: string }[] {
+  const base = s.tasks.find((t) => t.id === taskId);
+  if (!base) return [];
+  const key = focusKey(base);
+  const out: { task: Task; childId: string }[] = [];
+  for (const t of s.tasks) {
+    if (focusKey(t) !== key) continue;
+    for (const c of s.children) {
+      if (t.childId === "all" || t.childId === c.id) out.push({ task: t, childId: c.id });
+    }
+  }
+  return out;
+}
+
+/** Är den gemensamma uppgiften klar för alla barn idag? */
+export function isFocusTaskDoneForAll(s: FamilyState, taskId: string, date = today()): boolean {
+  const targets = focusTargets(s, taskId);
+  if (targets.length === 0) {
+    const t = s.tasks.find((x) => x.id === taskId);
+    return Boolean(t?.completedDates.includes(taskDoneKey(taskId, FOCUS_OWNER, date)));
+  }
+  return targets.every(({ task, childId }) =>
+    task.completedDates.includes(taskDoneKey(task.id, childId, date)),
+  );
+}
+
+/** Bockar av uppgiften för alla barn och lägger bonusstjärnor i familjepotten. */
+export function applyFocusTaskDoneForAll(
+  s: FamilyState,
+  taskId: string,
+  bonusStars: number,
+  date = today(),
+): FamilyState {
+  if (!s.tasks.some((t) => t.id === taskId)) return s;
+  if (isFocusTaskDoneForAll(s, taskId, date)) return s;
+  const add = new Map<string, string[]>();
+  for (const { task, childId } of focusTargets(s, taskId)) {
+    const k = taskDoneKey(task.id, childId, date);
+    if (!task.completedDates.includes(k)) add.set(task.id, [...(add.get(task.id) ?? []), k]);
+  }
+  const next = {
+    ...s,
+    tasks: s.tasks.map((t) =>
+      add.has(t.id) ? { ...t, completedDates: [...t.completedDates, ...(add.get(t.id) ?? [])] } : t,
+    ),
+  };
+  return applyFocusStars(next, "tidsbonus", bonusStars);
+}
+
+export function completeFocusTaskForAll(taskId: string, bonusStars: number) {
+  set((s) => applyFocusTaskDoneForAll(s, taskId, bonusStars));
+}
+
 export function completeFocusTask(taskId: string) {
   set((s) => applyFocusTaskDone(s, taskId));
 }
