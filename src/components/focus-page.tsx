@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { BrainGames } from "@/components/focus-brain-games";
+import { QuietChews } from "@/components/focus-quiet-chews";
 import { OneThingMode } from "@/components/focus-one-thing";
 import { useFamily } from "@/lib/family-store";
 
-type FocusMode = "one" | "games";
+type FocusMode = "one" | "quiet" | "games";
 
 export function FocusPage() {
   const state = useFamily();
@@ -25,7 +26,7 @@ export function FocusPage() {
       </section>
 
       <div
-        className="grid grid-cols-2 gap-2 rounded-[28px] bg-muted p-2"
+        className="grid grid-cols-3 gap-2 rounded-[28px] bg-muted p-2"
         role="tablist"
         aria-label="Fokusläge"
       >
@@ -41,6 +42,16 @@ export function FocusPage() {
         </button>
         <button
           role="tab"
+          aria-selected={mode === "quiet"}
+          onClick={() => setMode("quiet")}
+          className={`min-h-16 rounded-[22px] px-3 font-display text-lg font-semibold transition-all ${
+            mode === "quiet" ? "bg-card text-kid-blue shadow-sm" : "text-muted-foreground"
+          }`}
+        >
+          🤫 Tysta tuggor
+        </button>
+        <button
+          role="tab"
           aria-selected={mode === "games"}
           onClick={() => setMode("games")}
           className={`min-h-16 rounded-[22px] px-3 font-display text-lg font-semibold transition-all ${
@@ -51,7 +62,7 @@ export function FocusPage() {
         </button>
       </div>
 
-      <main key={mode}>{mode === "one" ? <OneThingMode /> : <BrainGames />}</main>
+      <main key={mode}>{mode === "one" ? <OneThingMode /> : mode === "quiet" ? <QuietChews /> : <BrainGames />}</main>
     </div>
   );
 }

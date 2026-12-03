@@ -10,7 +10,6 @@ import {
   useFamily,
 } from "@/lib/family-store";
 import { earnsTimeBonus } from "@/lib/focus-rules";
-import { QuietChews } from "@/components/focus-quiet-chews";
 
 export function OneThingMode() {
   const state = useFamily();
@@ -110,7 +109,6 @@ export function OneThingMode() {
         </div>
       )}
 
-      <QuietChews />
     </div>
   );
 }
