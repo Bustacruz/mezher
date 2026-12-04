@@ -50,7 +50,7 @@ export function QuietChews() {
   };
 
   const cancel = () => {
-    if (window.confirm("Vill ni avbryta Tysta tuggor?")) setPhase("idle");
+    setPhase("idle");
   };
 
   if (active) {
