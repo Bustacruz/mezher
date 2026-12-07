@@ -1,21 +1,25 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { MemoryGame } from "@/components/focus-memory-game";
+import { MissingGame, RhythmGame, TrafficGame } from "@/components/focus-mini-games";
 import { useNow } from "@/hooks/use-now";
 import { playFocusChime } from "@/lib/celebrate";
 import { fireConfetti } from "@/lib/confetti";
 import { awardFocusStars } from "@/lib/family-store";
 import { createDetectiveMission, type DetectiveItem, FOCUS_RULES } from "@/lib/focus-rules";
 
-type GameId = "statue" | "memory" | "detective";
+type GameId = "statue" | "memory" | "detective" | "traffic" | "missing" | "rhythm";
 
 const GAMES: {
   id: GameId;
   emoji: string;
   title: string;
   detail: string;
-  stars: number;
+  stars?: number;
   color: string;
 }[] = [
+  { id: "traffic", emoji: "🚦", title: "Rött ljus, grönt ljus", detail: "3 korta rundor", color: "bg-kid-green-soft" },
+  { id: "missing", emoji: "🕵️", title: "Vad försvann?", detail: "3 bildrundor", color: "bg-kid-amber-soft" },
+  { id: "rhythm", emoji: "👏", title: "Härma rytmen", detail: "2–4 klappar", color: "bg-kid-violet-soft" },
   {
     id: "statue",
     emoji: "🗿",
@@ -65,6 +69,9 @@ export function BrainGames() {
           {selected === "statue" && <StatueGame />}
           {selected === "memory" && <MemoryGame />}
           {selected === "detective" && <DetectiveGame />}
+          {selected === "traffic" && <TrafficGame />}
+          {selected === "missing" && <MissingGame />}
+          {selected === "rhythm" && <RhythmGame />}
         </div>
       </div>
     );
@@ -85,7 +92,7 @@ export function BrainGames() {
           <span className="rounded-full bg-card px-3 py-1 text-sm font-bold text-muted-foreground">
             {game.detail}
           </span>
-          <span className="text-lg font-bold text-accent-strong">+{game.stars} ⭐</span>
+          {game.stars !== undefined && <span className="text-lg font-bold text-accent-strong">+{game.stars} ⭐</span>}
         </button>
       ))}
     </div>

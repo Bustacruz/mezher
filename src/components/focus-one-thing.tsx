@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useHydrated } from "@tanstack/react-router";
 import { useNow } from "@/hooks/use-now";
 import { celebrateTask } from "@/lib/celebrate";
 import { fireConfetti } from "@/lib/confetti";
@@ -13,6 +14,7 @@ import { earnsTimeBonus } from "@/lib/focus-rules";
 
 export function OneThingMode() {
   const state = useFamily();
+  const hydrated = useHydrated();
   const { minutes, bonusStars } = state.focusSettings;
   const [deadline, setDeadline] = useState(() => Date.now() + minutes * 60 * 1000);
   const [selectedId, setSelectedId] = useState<string>("");
@@ -23,7 +25,7 @@ export function OneThingMode() {
   const now = useNow(Boolean(current));
   const durationMs = minutes * 60 * 1000;
   const remaining = Math.max(0, deadline - now);
-  const progress = Math.max(0, Math.min(100, (remaining / durationMs) * 100));
+  const progress = hydrated ? Math.max(0, Math.min(100, (remaining / durationMs) * 100)) : 100;
 
   useEffect(() => {
     setDeadline(Date.now() + minutes * 60 * 1000);
