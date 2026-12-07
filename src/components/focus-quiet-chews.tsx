@@ -27,12 +27,12 @@ export function QuietChews() {
         awardedRound.current = round;
         awardFocusStars("tysta-tuggor", stars);
       }
-      playFocusChime(true);
+      playFocusChime(true, 3);
       setPhase("talk");
       setEndAt(Date.now() + talkMin * 60 * 1000);
       return;
     }
-    playFocusChime(true);
+    playFocusChime(true, 3);
     if (round < rounds) {
       setRound(round + 1);
       setPhase("quiet");

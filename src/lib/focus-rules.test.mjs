@@ -6,6 +6,7 @@ import {
   earnsTimeBonus,
   FOCUS_RULES,
   memorySequenceLength,
+  QUIET_OPTIONS,
 } from "./focus-rules";
 
 function testState() {
@@ -50,6 +51,10 @@ describe("Fokusregler", () => {
     expect(FOCUS_RULES.quietStars).toBe(2);
     expect(FOCUS_RULES.quietMinutes).toBe(5);
     expect(FOCUS_RULES.talkMinutes).toBe(3);
+  });
+
+  it("erbjuder rundor 1 till 5 i Tysta tuggor", () => {
+    expect(QUIET_OPTIONS.rounds).toEqual([1, 2, 3, 4, 5]);
   });
 
   it("ger +5 stjärnor för två minuter som staty", () => {

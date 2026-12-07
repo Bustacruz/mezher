@@ -56,6 +56,6 @@ export function createDetectiveMission(random: () => number = Math.random): Dete
 export const QUIET_OPTIONS = {
   quietMinutes: [2, 3, 4, 5, 6],
   talkMinutes: [2, 3, 5],
-  rounds: [1, 2, 3],
+  rounds: [1, 2, 3, 4, 5],
   starsPerRound: [2, 5, 10],
 } as const;
